@@ -1,10 +1,25 @@
 import { cityBySlug, stateBySlug } from "@/constants/locations";
 import type {
+  Application,
   Listing,
+  PersonaId,
   Report,
+  User,
+  UserStatus,
   VerificationStatus,
   VerificationSubmission,
 } from "@/lib/types";
+
+/**
+ * The shape both review queues share — landlord ownership checks
+ * (`VerificationSubmission`) and tenant identity checks
+ * (`IdentityVerificationSubmission`) — so the pending-count and queue-order
+ * helpers below serve both without knowing which one they're looking at.
+ */
+export interface ReviewableSubmission {
+  status: VerificationStatus;
+  submittedAt: string;
+}
 
 const NIN_VISIBLE_DIGITS = 4;
 const FULLY_MASKED_TAIL = "••••";
@@ -29,6 +44,16 @@ export function maskNinLast4(nin: string): string {
       ? digits.slice(-NIN_VISIBLE_DIGITS)
       : FULLY_MASKED_TAIL;
   return `••• •••• ${last4}`;
+}
+
+/**
+ * Masks a tenant's identity reference (raw vNIN or phone number) down to its
+ * last 4 digits for storage and display — the same "never keep the full
+ * value" rule as `maskNinLast4`, applied at submission time so the raw
+ * value never enters the store at all.
+ */
+export function maskIdentityReference(raw: string): string {
+  return maskNinLast4(raw);
 }
 
 // A "valid" mock NIN is some run of non-digit mask characters (asterisks,
@@ -162,7 +187,7 @@ export function isActionableVerification(status: VerificationStatus): boolean {
 
 /** Count of verification submissions still awaiting an admin decision. */
 export function pendingVerificationCount(
-  verifications: VerificationSubmission[],
+  verifications: ReviewableSubmission[],
 ): number {
   return verifications.filter((verification) =>
     isActionableVerification(verification.status),
@@ -188,9 +213,9 @@ export function openReportCount(reports: Report[]): number {
  * `.sort()` in the component) so the ordering rule is unit-testable on its
  * own.
  */
-export function sortVerificationsForQueue(
-  verifications: VerificationSubmission[],
-): VerificationSubmission[] {
+export function sortVerificationsForQueue<T extends ReviewableSubmission>(
+  verifications: T[],
+): T[] {
   return [...verifications].sort((a, b) => {
     const aActionable = !TERMINAL_STATUSES.has(a.status);
     const bActionable = !TERMINAL_STATUSES.has(b.status);
@@ -199,4 +224,65 @@ export function sortVerificationsForQueue(
       new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()
     );
   });
+}
+
+// ─── Users directory ──────────────────────────────────────────────────────
+
+export interface UserFilters {
+  query: string;
+  role: PersonaId | "all";
+  status: UserStatus | "all";
+}
+
+export const DEFAULT_USER_FILTERS: UserFilters = {
+  query: "",
+  role: "all",
+  status: "all",
+};
+
+/**
+ * Narrows the admin users directory. The anonymous guest is never a real
+ * account, so it is always excluded; everything else is a case-insensitive
+ * substring match on the name plus exact role / status filters.
+ */
+export function filterUsers(users: User[], filters: UserFilters): User[] {
+  const query = filters.query.trim().toLowerCase();
+  return users.filter((user) => {
+    if (user.personaId === "anonymous") return false;
+    if (filters.role !== "all" && user.personaId !== filters.role) return false;
+    if (filters.status !== "all" && user.status !== filters.status) {
+      return false;
+    }
+    return query === "" || user.name.toLowerCase().includes(query);
+  });
+}
+
+export interface UserActivitySummary {
+  listings: number;
+  applications: number;
+  reportsFiled: number;
+}
+
+/** How much footprint a user has on the platform — shown per row in the
+ * users directory so an admin can weigh a suspension. */
+export function userActivitySummary(
+  userId: string,
+  listings: Listing[],
+  applications: Application[],
+  reports: Report[],
+): UserActivitySummary {
+  return {
+    listings: listings.filter((listing) => listing.landlordId === userId)
+      .length,
+    applications: applications.filter(
+      (application) => application.applicantId === userId,
+    ).length,
+    reportsFiled: reports.filter((report) => report.reporterId === userId)
+      .length,
+  };
+}
+
+/** Admins and the anonymous guest are never suspendable. */
+export function canSuspendUser(user: User): boolean {
+  return user.personaId === "tenant" || user.personaId === "landlord";
 }

@@ -67,8 +67,6 @@ function makeIntentProfile(
   return {
     timeline: "within_1_month",
     paymentPlan: "full",
-    budgetMin: 500_000,
-    budgetMax: 1_500_000,
     ...overrides,
   };
 }
@@ -531,34 +529,28 @@ describe("landlordAwaitingReplyCount", () => {
 });
 
 describe("qualificationScore", () => {
-  it("scores 100 for immediate timeline, full payment, and sufficient budget", () => {
-    const listing = makeListing({ price: 1_000_000, otherCharges: [] });
+  it("scores 100 for immediate timeline and full payment", () => {
     const profile = makeIntentProfile({
       timeline: "immediate",
       paymentPlan: "full",
-      budgetMax: 1_200_000,
     });
-    expect(qualificationScore(profile, listing)).toBe(100);
+    expect(qualificationScore(profile)).toBe(100);
   });
 
-  it("scores 13 for exploring timeline, instalments, and low budget", () => {
-    const listing = makeListing({ price: 1_000_000, otherCharges: [] });
+  it("scores 24 for exploring timeline and instalments", () => {
     const profile = makeIntentProfile({
       timeline: "exploring",
       paymentPlan: "instalments",
-      budgetMax: 700_000,
     });
-    expect(qualificationScore(profile, listing)).toBe(13);
+    expect(qualificationScore(profile)).toBe(24);
   });
 
-  it("scores the mid budget tier when budgetMax is exactly 80% of total", () => {
-    const listing = makeListing({ price: 1_000_000, otherCharges: [] });
+  it("scores 69 for within-a-month timeline and a mortgage", () => {
     const profile = makeIntentProfile({
       timeline: "within_1_month",
       paymentPlan: "mortgage",
-      budgetMax: 800_000,
     });
-    expect(qualificationScore(profile, listing)).toBe(62);
+    expect(qualificationScore(profile)).toBe(69);
   });
 });
 
@@ -599,18 +591,12 @@ describe("qualificationTier", () => {
 
 describe("sortApplicationsByQualification", () => {
   it("orders applications by descending qualification score", () => {
-    const listing = makeListing({
-      id: "listing-x",
-      price: 1_000_000,
-      otherCharges: [],
-    });
     const high = makeApplication({
       id: "high",
       listingId: "listing-x",
       intentProfile: makeIntentProfile({
         timeline: "immediate",
         paymentPlan: "full",
-        budgetMax: 1_200_000,
       }),
     });
     const mid = makeApplication({
@@ -619,7 +605,6 @@ describe("sortApplicationsByQualification", () => {
       intentProfile: makeIntentProfile({
         timeline: "within_1_month",
         paymentPlan: "mortgage",
-        budgetMax: 800_000,
       }),
     });
     const low = makeApplication({
@@ -628,10 +613,9 @@ describe("sortApplicationsByQualification", () => {
       intentProfile: makeIntentProfile({
         timeline: "exploring",
         paymentPlan: "instalments",
-        budgetMax: 700_000,
       }),
     });
-    const result = sortApplicationsByQualification([low, high, mid], [listing]);
+    const result = sortApplicationsByQualification([low, high, mid]);
     expect(result.map((a) => a.id)).toEqual(["high", "mid", "low"]);
   });
 });

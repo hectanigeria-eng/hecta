@@ -4,8 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useHectaStore } from "@/lib/store";
 import type { IntentProfile, PaymentPlan, Timeline } from "@/lib/types";
@@ -51,45 +49,15 @@ const PAYMENT_PLAN_OPTIONS: readonly PaymentPlanOption[] = [
   { value: "instalments", label: "Instalments" },
 ];
 
-// Budget fields are kept as strings on the form (matching the raw <input>
-// value) and only converted to numbers on submit — this keeps the RHF field
-// type and the Zod schema's input/output type identical, which is what lets
-// `zodResolver` infer cleanly without a separate input/output generic.
 interface IntentProfileFormValues {
   timeline: Timeline;
   paymentPlan: PaymentPlan;
-  budgetMin: string;
-  budgetMax: string;
 }
 
-const intentProfileSchema = z
-  .object({
-    timeline: z.enum([
-      "immediate",
-      "within_1_month",
-      "1_3_months",
-      "exploring",
-    ]),
-    paymentPlan: z.enum(["full", "mortgage", "instalments"]),
-    budgetMin: z
-      .string()
-      .min(1, "Enter a minimum budget")
-      .refine(
-        (value) => Number(value) > 0,
-        "Enter a minimum budget above zero",
-      ),
-    budgetMax: z
-      .string()
-      .min(1, "Enter a maximum budget")
-      .refine(
-        (value) => Number(value) > 0,
-        "Enter a maximum budget above zero",
-      ),
-  })
-  .refine((data) => Number(data.budgetMax) >= Number(data.budgetMin), {
-    message: "Maximum budget must be at least the minimum budget",
-    path: ["budgetMax"],
-  });
+const intentProfileSchema = z.object({
+  timeline: z.enum(["immediate", "within_1_month", "1_3_months", "exploring"]),
+  paymentPlan: z.enum(["full", "mortgage", "instalments"]),
+});
 
 interface IntentProfileFormProps {
   /** Pre-fills the form when the seeker is editing an existing profile. */
@@ -99,9 +67,10 @@ interface IntentProfileFormProps {
 }
 
 /**
- * Collects the seeker's move timeline, payment plan and budget range — the
- * signal a landlord uses to triage their inbox. Cheap for the seeker (under
- * a minute), so every field is a tap or a single number, not free text.
+ * Collects the seeker's move timeline and payment plan — the signal a
+ * landlord uses to triage their inbox. Cheap for the seeker (under a
+ * minute), so every field is a tap, not free text. Budget was deliberately
+ * dropped: the listing already states its full move-in cost.
  */
 export function IntentProfileForm({
   defaultValues,
@@ -109,24 +78,11 @@ export function IntentProfileForm({
 }: IntentProfileFormProps) {
   const setIntentProfile = useHectaStore((state) => state.setIntentProfile);
 
-  const {
-    control,
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<IntentProfileFormValues>({
+  const { control, handleSubmit } = useForm<IntentProfileFormValues>({
     resolver: zodResolver(intentProfileSchema),
     defaultValues: {
       timeline: defaultValues?.timeline ?? "within_1_month",
       paymentPlan: defaultValues?.paymentPlan ?? "full",
-      budgetMin:
-        defaultValues?.budgetMin !== undefined
-          ? String(defaultValues.budgetMin)
-          : "",
-      budgetMax:
-        defaultValues?.budgetMax !== undefined
-          ? String(defaultValues.budgetMax)
-          : "",
     },
   });
 
@@ -134,8 +90,6 @@ export function IntentProfileForm({
     const profile: IntentProfile = {
       timeline: values.timeline,
       paymentPlan: values.paymentPlan,
-      budgetMin: Number(values.budgetMin),
-      budgetMax: Number(values.budgetMax),
     };
     setIntentProfile(profile);
     onSaved(profile);
@@ -236,61 +190,6 @@ export function IntentProfileForm({
           </fieldset>
         )}
       />
-
-      <div className="grid grid-cols-2 gap-4">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="intent-budget-min">Budget min (₦)</Label>
-          <Input
-            id="intent-budget-min"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            step={1}
-            placeholder="1,500,000"
-            aria-invalid={errors.budgetMin !== undefined}
-            aria-describedby={
-              errors.budgetMin !== undefined
-                ? "intent-budget-min-error"
-                : undefined
-            }
-            {...register("budgetMin")}
-          />
-          {errors.budgetMin !== undefined && (
-            <p
-              id="intent-budget-min-error"
-              className="text-xs text-destructive"
-            >
-              {errors.budgetMin.message}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="intent-budget-max">Budget max (₦)</Label>
-          <Input
-            id="intent-budget-max"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            step={1}
-            placeholder="4,000,000"
-            aria-invalid={errors.budgetMax !== undefined}
-            aria-describedby={
-              errors.budgetMax !== undefined
-                ? "intent-budget-max-error"
-                : undefined
-            }
-            {...register("budgetMax")}
-          />
-          {errors.budgetMax !== undefined && (
-            <p
-              id="intent-budget-max-error"
-              className="text-xs text-destructive"
-            >
-              {errors.budgetMax.message}
-            </p>
-          )}
-        </div>
-      </div>
 
       <Button
         type="submit"

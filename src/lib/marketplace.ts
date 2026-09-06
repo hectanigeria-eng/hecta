@@ -4,10 +4,6 @@ import {
   MEDIUM_MATCH_THRESHOLD,
   MIN_COMPARABLES_FOR_PRICE_CHECK,
   MONTHLY_APPLICATION_LIMIT,
-  QUALIFICATION_BUDGET_FULL_SCORE,
-  QUALIFICATION_BUDGET_NONE_SCORE,
-  QUALIFICATION_BUDGET_PARTIAL_RATIO,
-  QUALIFICATION_BUDGET_PARTIAL_SCORE,
   QUALIFICATION_PAYMENT_SCORE,
   QUALIFICATION_TIMELINE_SCORE,
   STRONG_MATCH_THRESHOLD,
@@ -238,20 +234,9 @@ export function landlordAwaitingReplyCount(
   ).length;
 }
 
-export function qualificationScore(
-  profile: IntentProfile,
-  listing: Listing,
-): number {
-  const total = totalMoveInCost(listing);
-  const budget =
-    profile.budgetMax >= total
-      ? QUALIFICATION_BUDGET_FULL_SCORE
-      : profile.budgetMax >= total * QUALIFICATION_BUDGET_PARTIAL_RATIO
-        ? QUALIFICATION_BUDGET_PARTIAL_SCORE
-        : QUALIFICATION_BUDGET_NONE_SCORE;
+export function qualificationScore(profile: IntentProfile): number {
   return (
     QUALIFICATION_TIMELINE_SCORE[profile.timeline] +
-    budget +
     QUALIFICATION_PAYMENT_SCORE[profile.paymentPlan]
   );
 }
@@ -288,16 +273,11 @@ export function qualificationTier(score: number): QualificationTier {
 
 export function sortApplicationsByQualification(
   apps: Application[],
-  listings: Listing[],
 ): Application[] {
-  const listingById = new Map(listings.map((listing) => [listing.id, listing]));
-  return [...apps].sort((a, b) => {
-    const listingA = listingById.get(a.listingId);
-    const listingB = listingById.get(b.listingId);
-    const scoreA = listingA ? qualificationScore(a.intentProfile, listingA) : 0;
-    const scoreB = listingB ? qualificationScore(b.intentProfile, listingB) : 0;
-    return scoreB - scoreA;
-  });
+  return [...apps].sort(
+    (a, b) =>
+      qualificationScore(b.intentProfile) - qualificationScore(a.intentProfile),
+  );
 }
 
 /**

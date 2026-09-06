@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  canSuspendUser,
+  DEFAULT_USER_FILTERS,
+  filterUsers,
   formatListingAddress,
   hasDuplicateAddress,
   isActionableVerification,
@@ -9,11 +12,13 @@ import {
   pendingListingCount,
   pendingVerificationCount,
   sortVerificationsForQueue,
+  userActivitySummary,
   verificationReferenceNumber,
 } from "@/lib/admin";
 import type {
   Listing,
   Report,
+  User,
   VerificationStatus,
   VerificationSubmission,
 } from "@/lib/types";
@@ -306,5 +311,117 @@ describe("sortVerificationsForQueue", () => {
       "v-newer",
       "v-older",
     ]);
+  });
+});
+
+function makeUser(overrides: Partial<User> = {}): User {
+  return {
+    id: "user-x",
+    personaId: "tenant",
+    name: "Test User",
+    identityVerified: true,
+    landlordVerified: false,
+    status: "active",
+    ...overrides,
+  };
+}
+
+describe("filterUsers", () => {
+  const users = [
+    makeUser({ id: "anonymous", personaId: "anonymous", name: "Guest" }),
+    makeUser({ id: "u1", name: "Tunde Bakare" }),
+    makeUser({
+      id: "u2",
+      personaId: "landlord",
+      name: "Amaka Obi",
+      status: "suspended",
+    }),
+    makeUser({ id: "u3", personaId: "admin", name: "Hecta Admin" }),
+  ];
+
+  it("always drops the anonymous guest", () => {
+    expect(
+      filterUsers(users, DEFAULT_USER_FILTERS).map((user) => user.id),
+    ).toEqual(["u1", "u2", "u3"]);
+  });
+
+  it("matches the query against the name, case-insensitively", () => {
+    expect(
+      filterUsers(users, { ...DEFAULT_USER_FILTERS, query: "amaka" }).map(
+        (user) => user.id,
+      ),
+    ).toEqual(["u2"]);
+  });
+
+  it("filters by role and status", () => {
+    expect(
+      filterUsers(users, { ...DEFAULT_USER_FILTERS, role: "landlord" }).map(
+        (user) => user.id,
+      ),
+    ).toEqual(["u2"]);
+    expect(
+      filterUsers(users, { ...DEFAULT_USER_FILTERS, status: "active" }).map(
+        (user) => user.id,
+      ),
+    ).toEqual(["u1", "u3"]);
+  });
+});
+
+describe("userActivitySummary", () => {
+  it("counts listings owned, applications made and reports filed", () => {
+    const listings = [
+      makeListing({ id: "l1", landlordId: "u2" }),
+      makeListing({ id: "l2", landlordId: "u2" }),
+      makeListing({ id: "l3", landlordId: "other" }),
+    ];
+    const applications = [
+      {
+        id: "a1",
+        listingId: "l1",
+        applicantId: "u1",
+        message: "",
+        intentProfile: {
+          timeline: "immediate" as const,
+          paymentPlan: "full" as const,
+        },
+        status: "submitted" as const,
+        createdAt: "2026-01-01T00:00:00.000Z",
+      },
+    ];
+    const reports = [
+      makeReport({ id: "r1", reporterId: "u1" }),
+      makeReport({ id: "r2", reporterId: "u1" }),
+    ];
+    expect(userActivitySummary("u2", listings, applications, reports)).toEqual({
+      listings: 2,
+      applications: 0,
+      reportsFiled: 0,
+    });
+    expect(userActivitySummary("u1", listings, applications, reports)).toEqual({
+      listings: 0,
+      applications: 1,
+      reportsFiled: 2,
+    });
+  });
+});
+
+describe("canSuspendUser", () => {
+  it("allows tenants and landlords but never admins or the guest", () => {
+    expect(canSuspendUser(makeUser({ personaId: "tenant" }))).toBe(true);
+    expect(canSuspendUser(makeUser({ personaId: "landlord" }))).toBe(true);
+    expect(canSuspendUser(makeUser({ personaId: "admin" }))).toBe(false);
+    expect(canSuspendUser(makeUser({ personaId: "anonymous" }))).toBe(false);
+  });
+});
+
+describe("pendingVerificationCount with identity submissions", () => {
+  it("counts any reviewable submission shape", () => {
+    expect(
+      pendingVerificationCount([
+        { status: "submitted", submittedAt: "2026-01-01T00:00:00.000Z" },
+        { status: "approved", submittedAt: "2026-01-01T00:00:00.000Z" },
+        { status: "info_requested", submittedAt: "2026-01-01T00:00:00.000Z" },
+      ]),
+    ).toBe(2);
   });
 });

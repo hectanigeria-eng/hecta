@@ -318,3 +318,113 @@ describe("resetDemo", () => {
     );
   });
 });
+
+describe("submitIdentityVerification", () => {
+  it("queues a submitted record for the active user without verifying them", () => {
+    useHectaStore.getState().switchPersona("anonymous");
+
+    useHectaStore
+      .getState()
+      .submitIdentityVerification({ method: "vnin", reference: "•••• 1234" });
+
+    const state = useHectaStore.getState();
+    const record = state.identityVerifications.find(
+      (v) => v.userId === "anonymous",
+    );
+    expect(record?.status).toBe("submitted");
+    expect(record?.method).toBe("vnin");
+    expect(
+      state.users.find((u) => u.id === "anonymous")?.identityVerified,
+    ).toBe(false);
+  });
+
+  it("replaces an earlier undecided record for the same user instead of stacking", () => {
+    useHectaStore.getState().switchPersona("user-ngozi"); // seeded "submitted"
+
+    useHectaStore
+      .getState()
+      .submitIdentityVerification({ method: "otp", reference: "+234 •• 11" });
+
+    const records = useHectaStore
+      .getState()
+      .identityVerifications.filter((v) => v.userId === "user-ngozi");
+    expect(records).toHaveLength(1);
+    expect(records[0]?.method).toBe("otp");
+  });
+});
+
+describe("reviewIdentityVerification", () => {
+  it("approving sets identityVerified on the submitting user, not the reviewer", () => {
+    useHectaStore.getState().switchPersona("user-admin");
+    useHectaStore.setState((state) => ({
+      users: state.users.map((user) =>
+        user.id === "user-admin" ? { ...user, identityVerified: false } : user,
+      ),
+    }));
+
+    useHectaStore
+      .getState()
+      .reviewIdentityVerification("identity-4", "approved");
+
+    const state = useHectaStore.getState();
+    expect(
+      state.users.find((u) => u.id === "user-ngozi")?.identityVerified,
+    ).toBe(true);
+    expect(
+      state.users.find((u) => u.id === "user-admin")?.identityVerified,
+    ).toBe(false);
+    expect(
+      state.identityVerifications.find((v) => v.id === "identity-4")?.status,
+    ).toBe("approved");
+  });
+
+  it("rejecting records the note and clears identityVerified", () => {
+    useHectaStore
+      .getState()
+      .reviewIdentityVerification("identity-1", "rejected", "Selfie mismatch.");
+
+    const state = useHectaStore.getState();
+    expect(
+      state.users.find((u) => u.id === "user-tunde")?.identityVerified,
+    ).toBe(false);
+    expect(
+      state.identityVerifications.find((v) => v.id === "identity-1")
+        ?.reviewNote,
+    ).toBe("Selfie mismatch.");
+  });
+});
+
+describe("resolveReport", () => {
+  it("stores the status, the resolution note and a resolvedAt timestamp", () => {
+    useHectaStore
+      .getState()
+      .resolveReport("report-4", "dismissed", "Owner confirmed by phone.");
+
+    const report = useHectaStore
+      .getState()
+      .reports.find((r) => r.id === "report-4");
+    expect(report?.status).toBe("dismissed");
+    expect(report?.resolutionNote).toBe("Owner confirmed by phone.");
+    expect(typeof report?.resolvedAt).toBe("string");
+  });
+});
+
+describe("suspendUser / restoreUser", () => {
+  it("suspends with a note and restore clears it", () => {
+    useHectaStore
+      .getState()
+      .suspendUser("user-chidi", "Repeated spam applications.");
+
+    let user = useHectaStore
+      .getState()
+      .users.find((u) => u.id === "user-chidi");
+    expect(user?.status).toBe("suspended");
+    expect(user?.suspensionNote).toBe("Repeated spam applications.");
+
+    useHectaStore.getState().restoreUser("user-chidi");
+
+    user = useHectaStore.getState().users.find((u) => u.id === "user-chidi");
+    expect(user?.status).toBe("active");
+    expect(user?.suspensionNote).toBeUndefined();
+  });
+});

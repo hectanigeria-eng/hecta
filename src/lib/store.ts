@@ -8,6 +8,7 @@ import { RECONFIRM_INTERVAL_DAYS } from "@/constants/marketplace";
 import { shouldAutoSuspend } from "@/lib/marketplace";
 import {
   MOCK_APPLICATIONS,
+  MOCK_IDENTITY_VERIFICATIONS,
   MOCK_LISTINGS,
   MOCK_MESSAGES,
   MOCK_REPORTS,
@@ -19,6 +20,8 @@ import type {
   Application,
   ApplicationStatus,
   ChatMessage,
+  IdentityVerificationMethod,
+  IdentityVerificationSubmission,
   IntentProfile,
   Listing,
   ListingStatus,
@@ -36,7 +39,7 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 // older persisted browsers with stale/incomplete state (missing fields,
 // missing rows). Bump this again the next time seed data changes shape.
 // Exported so `migratePersistedState`'s pass-through path is testable.
-export const STORE_VERSION = 2;
+export const STORE_VERSION = 3;
 const ANONYMOUS_USER_ID = "anonymous";
 
 export interface HectaState {
@@ -49,9 +52,18 @@ export interface HectaState {
   messages: ChatMessage[];
   reports: Report[];
   verifications: VerificationSubmission[];
+  identityVerifications: IdentityVerificationSubmission[];
   // actions
   switchPersona: (userId: string) => void;
-  completeIdentityVerification: () => void; // marks active user identityVerified
+  submitIdentityVerification: (input: {
+    method: IdentityVerificationMethod;
+    reference: string;
+  }) => void; // queues a Trust Layer 2 check for the active user; admin approves
+  reviewIdentityVerification: (
+    id: string,
+    status: VerificationStatus,
+    note?: string,
+  ) => void; // "approved" sets identityVerified on the submitting user
   setIntentProfile: (profile: IntentProfile) => void;
   toggleSaved: (listingId: string) => void;
   submitApplication: (listingId: string, message: string) => void; // stamps now, attaches profile
@@ -88,7 +100,9 @@ export interface HectaState {
     note?: string,
   ) => void; // "approved" sets landlordVerified on owner
   reviewListing: (listingId: string, approve: boolean, note?: string) => void; // active | rejected
-  resolveReport: (reportId: string, status: ReportStatus) => void;
+  resolveReport: (reportId: string, status: ReportStatus, note: string) => void;
+  suspendUser: (userId: string, note: string) => void;
+  restoreUser: (userId: string) => void;
   resetDemo: () => void; // restore seed
 }
 
@@ -112,6 +126,7 @@ interface SeedData {
   messages: ChatMessage[];
   reports: Report[];
   verifications: VerificationSubmission[];
+  identityVerifications: IdentityVerificationSubmission[];
 }
 
 function seedData(): SeedData {
@@ -125,6 +140,9 @@ function seedData(): SeedData {
     messages: MOCK_MESSAGES.map((message) => ({ ...message })),
     reports: MOCK_REPORTS.map((report) => ({ ...report })),
     verifications: MOCK_VERIFICATIONS.map((verification) => ({
+      ...verification,
+    })),
+    identityVerifications: MOCK_IDENTITY_VERIFICATIONS.map((verification) => ({
       ...verification,
     })),
   };
@@ -172,14 +190,57 @@ export const useHectaStore = create<Store>()(
 
       switchPersona: (userId) => set({ activeUserId: userId }),
 
-      completeIdentityVerification: () =>
-        set((state) => ({
-          users: state.users.map((user) =>
-            user.id === state.activeUserId
-              ? { ...user, identityVerified: true }
-              : user,
+      submitIdentityVerification: ({ method, reference }) =>
+        set((state) => {
+          const submission: IdentityVerificationSubmission = {
+            id: crypto.randomUUID(),
+            userId: state.activeUserId,
+            userName:
+              state.users.find((user) => user.id === state.activeUserId)
+                ?.name ?? "Guest",
+            method,
+            reference,
+            status: "submitted",
+            submittedAt: new Date().toISOString(),
+          };
+          // A resubmission supersedes any earlier check for the same user
+          // that hasn't been approved yet (rejected / info requested /
+          // still queued) — the admin should only ever see one live row
+          // per person. An approved record is kept as history.
+          const kept = state.identityVerifications.filter(
+            (candidate) =>
+              candidate.userId !== state.activeUserId ||
+              candidate.status === "approved",
+          );
+          return { identityVerifications: [...kept, submission] };
+        }),
+
+      reviewIdentityVerification: (id, status, note) => {
+        const state = get();
+        const submission = state.identityVerifications.find(
+          (candidate) => candidate.id === id,
+        );
+        const decidesIdentity = status === "approved" || status === "rejected";
+        set({
+          identityVerifications: state.identityVerifications.map((candidate) =>
+            candidate.id === id
+              ? {
+                  ...candidate,
+                  status,
+                  reviewNote: note ?? candidate.reviewNote,
+                }
+              : candidate,
           ),
-        })),
+          users:
+            decidesIdentity && submission !== undefined
+              ? state.users.map((user) =>
+                  user.id === submission.userId
+                    ? { ...user, identityVerified: status === "approved" }
+                    : user,
+                )
+              : state.users,
+        });
+      },
 
       setIntentProfile: (profile) =>
         set((state) => ({
@@ -409,10 +470,35 @@ export const useHectaStore = create<Store>()(
           ),
         })),
 
-      resolveReport: (reportId, status) =>
+      resolveReport: (reportId, status, note) =>
         set((state) => ({
           reports: state.reports.map((report) =>
-            report.id === reportId ? { ...report, status } : report,
+            report.id === reportId
+              ? {
+                  ...report,
+                  status,
+                  resolutionNote: note,
+                  resolvedAt: new Date().toISOString(),
+                }
+              : report,
+          ),
+        })),
+
+      suspendUser: (userId, note) =>
+        set((state) => ({
+          users: state.users.map((user) =>
+            user.id === userId
+              ? { ...user, status: "suspended", suspensionNote: note }
+              : user,
+          ),
+        })),
+
+      restoreUser: (userId) =>
+        set((state) => ({
+          users: state.users.map((user) =>
+            user.id === userId
+              ? { ...user, status: "active", suspensionNote: undefined }
+              : user,
           ),
         })),
 

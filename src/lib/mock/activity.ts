@@ -1,6 +1,7 @@
 import type {
   Application,
   ChatMessage,
+  IdentityVerificationSubmission,
   MessageThread,
   Report,
   VerificationSubmission,
@@ -32,8 +33,6 @@ export const MOCK_APPLICATIONS: Application[] = [
     intentProfile: {
       timeline: "immediate",
       paymentPlan: "full",
-      budgetMin: 3_000_000,
-      budgetMax: 4_000_000,
     },
     status: "viewed",
     createdAt: daysAgo(6),
@@ -47,8 +46,6 @@ export const MOCK_APPLICATIONS: Application[] = [
     intentProfile: {
       timeline: "exploring",
       paymentPlan: "instalments",
-      budgetMin: 800_000,
-      budgetMax: 1_500_000,
     },
     status: "submitted",
     createdAt: daysAgo(4),
@@ -62,8 +59,6 @@ export const MOCK_APPLICATIONS: Application[] = [
     intentProfile: {
       timeline: "immediate",
       paymentPlan: "full",
-      budgetMin: 5_000_000,
-      budgetMax: 7_000_000,
     },
     status: "viewed",
     createdAt: daysAgo(5),
@@ -77,8 +72,6 @@ export const MOCK_APPLICATIONS: Application[] = [
     intentProfile: {
       timeline: "exploring",
       paymentPlan: "instalments",
-      budgetMin: 1_000_000,
-      budgetMax: 2_000_000,
     },
     status: "submitted",
     createdAt: daysAgo(3),
@@ -212,5 +205,50 @@ export const MOCK_VERIFICATIONS: VerificationSubmission[] = [
     submittedAt: daysAgo(11),
     reviewNote:
       "Purchase receipt provided doesn't match the seller name on the LUC receipt — please resubmit with matching documents.",
+  },
+];
+
+// Tenant identity checks (Trust Layer 2): every seeded verified tenant has an
+// approved record so the admin console's history matches their badge, plus
+// one freshly submitted check (Ngozi) for the admin to approve.
+export const MOCK_IDENTITY_VERIFICATIONS: IdentityVerificationSubmission[] = [
+  {
+    id: "identity-1",
+    userId: "user-tunde",
+    userName: "Tunde Bakare",
+    method: "vnin",
+    reference: "•••• •••• •••• 4821",
+    status: "approved",
+    submittedAt: daysAgo(30),
+    reviewNote: "vNIN matched NIMC record; liveness check passed.",
+  },
+  {
+    id: "identity-2",
+    userId: "user-chidi",
+    userName: "Chidi Eze",
+    method: "otp",
+    reference: "+234 •••• ••• 0917",
+    status: "approved",
+    submittedAt: daysAgo(21),
+    reviewNote: "Phone OTP confirmed; liveness check passed.",
+  },
+  {
+    id: "identity-3",
+    userId: "user-fatima",
+    userName: "Fatima Suleiman",
+    method: "vnin",
+    reference: "•••• •••• •••• 7730",
+    status: "approved",
+    submittedAt: daysAgo(14),
+    reviewNote: "vNIN matched NIMC record; liveness check passed.",
+  },
+  {
+    id: "identity-4",
+    userId: "user-ngozi",
+    userName: "Ngozi Okafor",
+    method: "vnin",
+    reference: "•••• •••• •••• 2205",
+    status: "submitted",
+    submittedAt: daysAgo(1),
   },
 ];

@@ -29,12 +29,14 @@ export interface UseGateResult {
  */
 export function useGate(): UseGateResult {
   const hydrated = useHydrated();
-  const { isIdentityVerified } = useSession();
+  const { isIdentityVerified, isSuspended } = useSession();
   const [gateOpen, setGateOpen] = useState(false);
 
   function requireVerified(action: () => void): void {
     if (!hydrated) return;
-    if (isIdentityVerified) {
+    // A suspended account stays blocked even if it was verified before the
+    // suspension — the gate dialog explains why instead of running `action`.
+    if (isIdentityVerified && !isSuspended) {
       action();
       return;
     }

@@ -2,9 +2,8 @@
 
 import {
   ChatCircleIcon,
-  CheckIcon,
+  FunnelSimpleIcon,
   PaperPlaneTiltIcon,
-  WarningIcon,
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -23,15 +22,20 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusChip } from "@/features/apply/status-chip";
+import { ApplicationsToolbar } from "@/features/dashboard/applications-toolbar";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useSession } from "@/hooks/use-session";
-import { formatDate, formatNaira } from "@/lib/format";
 import {
-  qualificationScore,
-  qualificationTier,
-  sortApplicationsByQualification,
-  totalMoveInCost,
-} from "@/lib/marketplace";
+  type ApplicationFilters,
+  type ApplicationSort,
+  DEFAULT_APPLICATION_FILTERS,
+  filterApplications,
+  hasActiveApplicationFilters,
+  sortApplications,
+} from "@/lib/applications";
+import { formatDate } from "@/lib/format";
+import { qualificationScore, qualificationTier } from "@/lib/marketplace";
 import { useHectaStore } from "@/lib/store";
 import type {
   Application,
@@ -62,12 +66,11 @@ interface ListingGroup {
 
 /**
  * Landlord's applications inbox — every application on the active landlord's
- * own listings, grouped by listing and sorted within each group by
- * `sortApplicationsByQualification` so the most qualified applicant (ready to
- * move, funds in hand, budget that covers the real move-in cost) is always
- * first. That ordering is the core value proposition of this screen, so it
- * is never re-derived locally — it comes straight from the shared
- * `sortApplicationsByQualification` / `qualificationScore` helpers.
+ * own listings, grouped by listing. Within each group the default order is
+ * qualification (ready to move, paying in full) so the strongest applicant
+ * is always first; the toolbar lets the landlord search, narrow and re-sort
+ * to find the kind of tenant they want. All of that logic lives in
+ * `lib/applications` so it is unit-tested, never re-derived here.
  */
 export function ApplicationsInbox() {
   const hydrated = useHydrated();
@@ -81,17 +84,35 @@ export function ApplicationsInbox() {
   );
 
   const [declineTarget, setDeclineTarget] = useState<Application | null>(null);
+  const [filters, setFilters] = useState<ApplicationFilters>(
+    DEFAULT_APPLICATION_FILTERS,
+  );
+  const [sort, setSort] = useState<ApplicationSort>("qualification");
+  const debouncedQuery = useDebouncedValue(filters.query);
 
-  const groups = useMemo<ListingGroup[]>(() => {
+  const mine = useMemo(() => {
     const myListingIds = new Set(
       listings
         .filter((listing) => listing.landlordId === user.id)
         .map((listing) => listing.id),
     );
-    const mine = applications.filter((application) =>
+    return applications.filter((application) =>
       myListingIds.has(application.listingId),
     );
-    const sorted = sortApplicationsByQualification(mine, listings);
+  }, [applications, listings, user.id]);
+
+  const matching = useMemo(
+    () =>
+      sortApplications(
+        filterApplications(mine, { ...filters, query: debouncedQuery }, users),
+        sort,
+        users,
+      ),
+    [mine, filters, debouncedQuery, sort, users],
+  );
+
+  const groups = useMemo<ListingGroup[]>(() => {
+    const sorted = matching;
 
     const order: string[] = [];
     const byListing = new Map<string, Application[]>();
@@ -110,7 +131,7 @@ export function ApplicationsInbox() {
       result.push({ listing, applications: byListing.get(listingId) ?? [] });
     }
     return result;
-  }, [applications, listings, user.id]);
+  }, [matching, listings]);
 
   function nameFor(applicantId: string): string {
     return (
@@ -141,7 +162,7 @@ export function ApplicationsInbox() {
     return <ApplicationsInboxSkeleton />;
   }
 
-  if (groups.length === 0) {
+  if (mine.length === 0) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
         <PaperPlaneTiltIcon
@@ -161,6 +182,30 @@ export function ApplicationsInbox() {
 
   return (
     <div className="flex flex-col gap-8">
+      <ApplicationsToolbar
+        filters={filters}
+        sort={sort}
+        matchCount={matching.length}
+        onFiltersChange={setFilters}
+        onSortChange={setSort}
+      />
+
+      {groups.length === 0 && hasActiveApplicationFilters(filters) && (
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
+          <FunnelSimpleIcon
+            weight="duotone"
+            className="size-10 text-muted-ink"
+          />
+          <h2 className="font-heading text-lg font-semibold text-ink">
+            No applications match
+          </h2>
+          <p className="max-w-sm text-sm text-muted-ink">
+            Try a different search, or clear the filters to see every
+            application again.
+          </p>
+        </div>
+      )}
+
       {groups.map(({ listing, applications: listingApplications }) => (
         <section key={listing.id} className="flex flex-col gap-4">
           <div className="flex flex-wrap items-baseline gap-2">
@@ -177,7 +222,6 @@ export function ApplicationsInbox() {
               <ApplicationRow
                 key={application.id}
                 application={application}
-                listing={listing}
                 applicantName={nameFor(application.applicantId)}
                 thread={threads.find(
                   (thread) => thread.applicationId === application.id,
@@ -231,7 +275,6 @@ export function ApplicationsInbox() {
 
 interface ApplicationRowProps {
   application: Application;
-  listing: Listing;
   applicantName: string;
   thread: MessageThread | undefined;
   onAccept: (application: Application) => void;
@@ -241,17 +284,14 @@ interface ApplicationRowProps {
 
 function ApplicationRow({
   application,
-  listing,
   applicantName,
   thread,
   onAccept,
   onDecline,
   onRequestInfo,
 }: ApplicationRowProps) {
-  const score = qualificationScore(application.intentProfile, listing);
+  const score = qualificationScore(application.intentProfile);
   const tier = qualificationTier(score);
-  const total = totalMoveInCost(listing);
-  const meetsBudget = application.intentProfile.budgetMax >= total;
   const canAct =
     application.status !== "accepted" && application.status !== "declined";
 
@@ -277,32 +317,6 @@ function ApplicationRow({
           <div className="flex flex-wrap gap-1.5">
             <Chip>{TIMELINE_LABEL[application.intentProfile.timeline]}</Chip>
             <Chip>{PAYMENT_LABEL[application.intentProfile.paymentPlan]}</Chip>
-            <Chip>
-              {formatNaira(application.intentProfile.budgetMin)}–
-              {formatNaira(application.intentProfile.budgetMax)} budget
-            </Chip>
-            <Chip
-              className={
-                meetsBudget ? "text-primary-700" : "text-secondary-800"
-              }
-            >
-              {meetsBudget ? (
-                <CheckIcon
-                  weight="bold"
-                  aria-hidden
-                  className="size-3.5 shrink-0"
-                />
-              ) : (
-                <WarningIcon
-                  weight="fill"
-                  aria-hidden
-                  className="size-3.5 shrink-0"
-                />
-              )}
-              {meetsBudget
-                ? "Covers move-in cost"
-                : `Below move-in cost (${formatNaira(total)})`}
-            </Chip>
           </div>
 
           <p className="line-clamp-2 text-sm text-muted-ink">

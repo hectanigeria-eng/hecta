@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { VerificationQueue } from "@/features/admin/verification-queue";
+import { VerificationsTabs } from "@/features/admin/verifications-tabs";
 
 export const metadata: Metadata = {
   title: "Verification review — Hecta Admin",
-  description: "Review landlord ownership documents and grant verification.",
+  description:
+    "Review landlord ownership documents and tenant identity checks, and grant verification.",
   robots: { index: false },
 };
 
@@ -13,7 +14,7 @@ export default function AdminVerificationsPage() {
       <h1 className="font-heading text-2xl font-bold text-ink">
         Verifications
       </h1>
-      <VerificationQueue />
+      <VerificationsTabs />
     </div>
   );
 }

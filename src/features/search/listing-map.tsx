@@ -34,8 +34,12 @@ export function ListingMap({
   onPinClick,
   className,
 }: ListingMapProps) {
+  // `isolate` gives the map its own stacking context. Leaflet's panes and
+  // controls carry z-indexes of 400–1000, which would otherwise paint over a
+  // dialog overlay (z-50) opened elsewhere on the page — e.g. the report
+  // dialog on the listing detail page.
   return (
-    <div className={cn(className ?? DEFAULT_MAP_CLASSNAME)}>
+    <div className={cn("relative isolate", className ?? DEFAULT_MAP_CLASSNAME)}>
       <ListingMapInner
         listings={listings}
         activeId={activeId}

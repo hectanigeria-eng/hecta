@@ -1,8 +1,13 @@
 "use client";
 
-import { DotsThreeVerticalIcon, WarningIcon } from "@phosphor-icons/react";
+import {
+  CheckCircleIcon,
+  DotsThreeVerticalIcon,
+  ProhibitIcon,
+  WarningIcon,
+} from "@phosphor-icons/react";
 import Image from "next/image";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,19 +20,75 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AUTO_SUSPEND_REPORT_COUNT } from "@/constants/marketplace";
+import {
+  type ReviewReasonCopy,
+  ReviewReasonDialog,
+} from "@/features/admin/review-reason-dialog";
 import { ListingStatusChip } from "@/features/dashboard/listing-status-chip";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { formatDate } from "@/lib/format";
 import { shouldAutoSuspend } from "@/lib/marketplace";
 import { useHectaStore } from "@/lib/store";
-import type { Listing, Report, ReportCategory, User } from "@/lib/types";
+import type {
+  Listing,
+  Report,
+  ReportCategory,
+  ReportStatus,
+  User,
+} from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 const REPORT_CATEGORY_LABEL: Record<ReportCategory, string> = {
   agent_posing: "Agent posing as owner",
   scam_listing: "Scam listing",
   spam_user: "Spam user",
 };
+
+type ResolutionAction = Exclude<ReportStatus, "open">;
+
+interface ResolutionTarget {
+  action: ResolutionAction;
+  report: Report;
+  listingTitle: string;
+}
+
+const RESOLUTION_COPY: Record<
+  ResolutionAction,
+  Omit<ReviewReasonCopy, "description">
+> = {
+  dismissed: {
+    title: "Dismiss this report",
+    fieldLabel: "Why it's being dismissed",
+    submitLabel: "Dismiss report",
+  },
+  actioned: {
+    title: "Mark this report actioned",
+    fieldLabel: "What was done",
+    submitLabel: "Mark actioned",
+  },
+};
+
+const CLOSED_RESOLUTION_COPY: ReviewReasonCopy = {
+  title: "",
+  description: "",
+  fieldLabel: "Note",
+  submitLabel: "",
+};
+
+function resolutionCopy(target: ResolutionTarget | null): ReviewReasonCopy {
+  if (target === null) return CLOSED_RESOLUTION_COPY;
+  const base = RESOLUTION_COPY[target.action];
+  const description =
+    target.action === "dismissed"
+      ? `The note stays on the record and is shown to the reporter. This closes the report on "${target.listingTitle}".`
+      : `Record what happened — the reporter sees this outcome. This closes the report on "${target.listingTitle}".`;
+  return { ...base, description };
+}
+
+const TAB_TRIGGER_CLASS =
+  "h-11 gap-2 rounded-full px-5 text-sm font-semibold tracking-normal normal-case data-active:bg-primary-500 data-active:text-primary-foreground";
 
 // `sessionStorage`, not the Zustand store: there is no "flagged reporters"
 // data model in this prototype (see task brief), so this is a deliberate,
@@ -116,6 +177,20 @@ export function ReportsQueue() {
   const [flaggedReporterIds, setFlaggedReporterIds] = useState<Set<string>>(
     loadFlaggedReporterIds,
   );
+  const [resolutionTarget, setResolutionTarget] =
+    useState<ResolutionTarget | null>(null);
+
+  const resolved = useMemo(
+    () =>
+      reports
+        .filter((report) => report.status !== "open")
+        .sort((a, b) =>
+          (b.resolvedAt ?? b.createdAt).localeCompare(
+            a.resolvedAt ?? a.createdAt,
+          ),
+        ),
+    [reports],
+  );
 
   if (!hydrated) {
     return <ReportsQueueSkeleton />;
@@ -136,13 +211,23 @@ export function ReportsQueue() {
   }
 
   function handleDismiss(report: Report, listingTitle: string) {
-    resolveReport(report.id, "dismissed");
-    toast.info(`Report on "${listingTitle}" dismissed.`);
+    setResolutionTarget({ action: "dismissed", report, listingTitle });
   }
 
   function handleActioned(report: Report, listingTitle: string) {
-    resolveReport(report.id, "actioned");
-    toast.success(`Report on "${listingTitle}" marked actioned.`);
+    setResolutionTarget({ action: "actioned", report, listingTitle });
+  }
+
+  function handleResolutionSubmit(note: string) {
+    if (resolutionTarget === null) return;
+    const { action, report, listingTitle } = resolutionTarget;
+    resolveReport(report.id, action, note);
+    if (action === "dismissed") {
+      toast.info(`Report on "${listingTitle}" dismissed.`);
+    } else {
+      toast.success(`Report on "${listingTitle}" marked actioned.`);
+    }
+    setResolutionTarget(null);
   }
 
   function handleFlagReporter(reporterId: string, name: string) {
@@ -156,28 +241,184 @@ export function ReportsQueue() {
   }
 
   const groups = groupOpenReports(reports, listings);
+  const openCount = groups.reduce(
+    (sum, group) => sum + group.reports.length,
+    0,
+  );
 
-  if (groups.length === 0) {
-    return <EmptyReportsState />;
+  return (
+    <Tabs defaultValue="open" className="flex flex-col gap-6">
+      <TabsList
+        aria-label="Report status"
+        className="h-11 w-fit rounded-full border border-border bg-card p-0"
+      >
+        <TabsTrigger value="open" className={TAB_TRIGGER_CLASS}>
+          Open
+          <CountBadge count={openCount} />
+        </TabsTrigger>
+        <TabsTrigger value="resolved" className={TAB_TRIGGER_CLASS}>
+          Resolved
+          <CountBadge count={resolved.length} />
+        </TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="open">
+        {groups.length === 0 ? (
+          <EmptyReportsState />
+        ) : (
+          <ul className="flex list-none flex-col gap-6 p-0">
+            {groups.map((group) => (
+              <li key={group.listing.id}>
+                <ReportGroupCard
+                  group={group}
+                  users={users}
+                  reporterName={reporterName}
+                  flaggedReporterIds={flaggedReporterIds}
+                  onSuspend={handleSuspend}
+                  onRestore={handleRestore}
+                  onDismiss={handleDismiss}
+                  onActioned={handleActioned}
+                  onFlagReporter={handleFlagReporter}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </TabsContent>
+
+      <TabsContent value="resolved">
+        <ResolvedReportsList
+          reports={resolved}
+          listings={listings}
+          reporterName={reporterName}
+        />
+      </TabsContent>
+
+      <ReviewReasonDialog
+        open={resolutionTarget !== null}
+        copy={resolutionCopy(resolutionTarget)}
+        formKey={
+          resolutionTarget === null
+            ? "closed"
+            : `${resolutionTarget.action}-${resolutionTarget.report.id}`
+        }
+        onCancel={() => setResolutionTarget(null)}
+        onSubmit={handleResolutionSubmit}
+      />
+    </Tabs>
+  );
+}
+
+function CountBadge({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <Badge className="rounded-full bg-secondary-100 px-2 py-0.5 text-xs font-semibold tracking-normal text-secondary-900 normal-case">
+      {count}
+    </Badge>
+  );
+}
+
+const RESOLUTION_STATUS_CHIP: Record<
+  ResolutionAction,
+  { label: string; className: string; icon: typeof CheckCircleIcon }
+> = {
+  dismissed: {
+    label: "Dismissed",
+    className: "bg-muted text-muted-foreground",
+    icon: ProhibitIcon,
+  },
+  actioned: {
+    label: "Actioned",
+    className: "bg-primary-100 text-primary-800",
+    icon: CheckCircleIcon,
+  },
+};
+
+interface ResolvedReportsListProps {
+  reports: Report[];
+  listings: Listing[];
+  reporterName: (userId: string) => string;
+}
+
+/**
+ * The audit trail: every closed report with the note the admin left when
+ * closing it, newest resolution first. Read-only by design — reopening a
+ * report is not a flow this prototype supports.
+ */
+function ResolvedReportsList({
+  reports,
+  listings,
+  reporterName,
+}: ResolvedReportsListProps) {
+  if (reports.length === 0) {
+    return (
+      <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
+        <h2 className="font-heading text-lg font-semibold text-ink">
+          No resolved reports yet
+        </h2>
+        <p className="max-w-sm text-sm text-muted-ink">
+          Reports you dismiss or action show up here with the note you left.
+        </p>
+      </div>
+    );
   }
 
   return (
-    <ul className="flex list-none flex-col gap-6 p-0">
-      {groups.map((group) => (
-        <li key={group.listing.id}>
-          <ReportGroupCard
-            group={group}
-            users={users}
-            reporterName={reporterName}
-            flaggedReporterIds={flaggedReporterIds}
-            onSuspend={handleSuspend}
-            onRestore={handleRestore}
-            onDismiss={handleDismiss}
-            onActioned={handleActioned}
-            onFlagReporter={handleFlagReporter}
-          />
-        </li>
-      ))}
+    <ul className="flex list-none flex-col gap-3 p-0">
+      {reports.map((report) => {
+        if (report.status === "open") return null;
+        const chip = RESOLUTION_STATUS_CHIP[report.status];
+        const Icon = chip.icon;
+        const listingTitle =
+          listings.find((listing) => listing.id === report.targetListingId)
+            ?.title ?? "Removed listing";
+        return (
+          <li
+            key={report.id}
+            className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-semibold text-ink">
+                  {listingTitle}
+                </span>
+                <Badge className="rounded-full bg-secondary-100 px-2.5 py-1 text-xs font-semibold tracking-normal normal-case text-secondary-900">
+                  {REPORT_CATEGORY_LABEL[report.category]}
+                </Badge>
+              </div>
+              <Badge
+                className={cn(
+                  "gap-1 rounded-full px-2.5 py-1 text-xs font-semibold tracking-normal normal-case",
+                  chip.className,
+                )}
+              >
+                <Icon weight="fill" aria-hidden className="size-3.5" />
+                {chip.label}
+              </Badge>
+            </div>
+            <p className="text-sm text-muted-ink">
+              <span className="font-medium text-ink">
+                {reporterName(report.reporterId)}
+              </span>{" "}
+              reported: &ldquo;{report.reason}&rdquo;
+            </p>
+            {report.resolutionNote !== undefined && (
+              <p className="rounded-xl bg-paper-2 px-3.5 py-3 text-sm text-ink">
+                <span className="text-xs font-semibold tracking-wide text-muted-ink uppercase">
+                  Admin note
+                </span>
+                <br />
+                {report.resolutionNote}
+              </p>
+            )}
+            <p className="text-xs text-muted-ink">
+              Reported {formatDate(report.createdAt)}
+              {report.resolvedAt !== undefined &&
+                ` · Resolved ${formatDate(report.resolvedAt)}`}
+            </p>
+          </li>
+        );
+      })}
     </ul>
   );
 }

@@ -1,16 +1,13 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CheckIcon,
   FileTextIcon,
   UserCircleIcon,
   WarningIcon,
 } from "@phosphor-icons/react";
-import { useId, useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,15 +15,16 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
-import { FieldError } from "@/features/dashboard/new-listing/field-error";
+import {
+  type ReviewReasonCopy,
+  ReviewReasonDialog,
+} from "@/features/admin/review-reason-dialog";
+import { VERIFICATION_STATUS_CHIP } from "@/features/admin/verification-status-chip";
 import { useHydrated } from "@/hooks/use-hydrated";
 import {
   hasDuplicateAddress,
@@ -37,14 +35,8 @@ import {
 } from "@/lib/admin";
 import { formatDate } from "@/lib/format";
 import { useHectaStore } from "@/lib/store";
-import type {
-  OwnershipDocType,
-  VerificationStatus,
-  VerificationSubmission,
-} from "@/lib/types";
+import type { OwnershipDocType, VerificationSubmission } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-const REASON_MIN_LENGTH = 10;
 
 const OWNERSHIP_DOC_LABEL: Record<OwnershipDocType, string> = {
   c_of_o: "Certificate of Occupancy (C of O)",
@@ -64,32 +56,6 @@ const LEGITIMACY_DOC_LABEL: Record<
   none: "None provided",
 };
 
-const STATUS_CHIP: Record<
-  VerificationStatus,
-  { label: string; className: string }
-> = {
-  submitted: {
-    label: "Submitted",
-    className: "bg-secondary-100 text-secondary-900",
-  },
-  under_review: {
-    label: "Under review",
-    className: "bg-secondary-100 text-secondary-900",
-  },
-  approved: {
-    label: "Approved",
-    className: "bg-primary-100 text-primary-800",
-  },
-  rejected: {
-    label: "Rejected",
-    className: "bg-destructive/10 text-destructive",
-  },
-  info_requested: {
-    label: "Info requested",
-    className: "bg-secondary-50 text-secondary-700 ring-1 ring-secondary-200",
-  },
-};
-
 type ReasonAction = "rejected" | "info_requested";
 
 interface ReasonDialogTarget {
@@ -101,17 +67,6 @@ interface PreviewTarget {
   label: string;
   submission: VerificationSubmission;
 }
-
-const reasonSchema = z.object({
-  reason: z
-    .string()
-    .trim()
-    .min(
-      REASON_MIN_LENGTH,
-      `Enter at least ${REASON_MIN_LENGTH} characters so the landlord knows what to fix.`,
-    ),
-});
-type ReasonValues = z.infer<typeof reasonSchema>;
 
 /**
  * Master/detail review queue for landlord verification submissions — the
@@ -198,10 +153,10 @@ export function VerificationQueue() {
                     <Badge
                       className={cn(
                         "rounded-full px-2 py-0.5 text-xs font-semibold tracking-normal normal-case",
-                        STATUS_CHIP[submission.status].className,
+                        VERIFICATION_STATUS_CHIP[submission.status].className,
                       )}
                     >
-                      {STATUS_CHIP[submission.status].label}
+                      {VERIFICATION_STATUS_CHIP[submission.status].label}
                     </Badge>
                   </span>
                   <span className="text-xs text-muted-ink">
@@ -241,8 +196,14 @@ export function VerificationQueue() {
         />
       )}
 
-      <ReasonDialog
-        target={reasonTarget}
+      <ReviewReasonDialog
+        open={reasonTarget !== null}
+        copy={reasonCopy(reasonTarget)}
+        formKey={
+          reasonTarget === null
+            ? "closed"
+            : `${reasonTarget.action}-${reasonTarget.submission.id}`
+        }
         onCancel={() => setReasonTarget(null)}
         onSubmit={handleReasonSubmit}
       />
@@ -294,10 +255,10 @@ function VerificationDetail({
           <Badge
             className={cn(
               "rounded-full px-2.5 py-1 text-xs font-semibold tracking-normal normal-case",
-              STATUS_CHIP[submission.status].className,
+              VERIFICATION_STATUS_CHIP[submission.status].className,
             )}
           >
-            {STATUS_CHIP[submission.status].label}
+            {VERIFICATION_STATUS_CHIP[submission.status].label}
           </Badge>
         </div>
 
@@ -525,125 +486,36 @@ function PreviewDialog({
 
 const REASON_DIALOG_COPY: Record<
   ReasonAction,
-  { title: string; description: string; submitLabel: string }
+  Omit<ReviewReasonCopy, "description">
 > = {
   rejected: {
     title: "Reject this verification",
-    description: "One resubmission permitted — be specific about what to fix.",
+    fieldLabel: "Reason",
     submitLabel: "Reject verification",
+    destructive: true,
   },
   info_requested: {
     title: "Request more documents",
-    description:
-      "The landlord sees this note on their verification page and can add documents.",
+    fieldLabel: "What's needed",
     submitLabel: "Send request",
   },
 };
 
-function ReasonDialog({
-  target,
-  onCancel,
-  onSubmit,
-}: {
-  target: ReasonDialogTarget | null;
-  onCancel: () => void;
-  onSubmit: (reason: string) => void;
-}) {
-  return (
-    <Dialog
-      open={target !== null}
-      onOpenChange={(open) => {
-        if (!open) onCancel();
-      }}
-    >
-      <DialogContent>
-        {target !== null && (
-          <ReasonDialogForm
-            key={`${target.action}-${target.submission.id}`}
-            target={target}
-            onCancel={onCancel}
-            onSubmit={onSubmit}
-          />
-        )}
-      </DialogContent>
-    </Dialog>
-  );
-}
+const CLOSED_REASON_COPY: ReviewReasonCopy = {
+  title: "",
+  description: "",
+  fieldLabel: "Reason",
+  submitLabel: "",
+};
 
-function ReasonDialogForm({
-  target,
-  onCancel,
-  onSubmit,
-}: {
-  target: ReasonDialogTarget;
-  onCancel: () => void;
-  onSubmit: (reason: string) => void;
-}) {
-  const fieldId = useId();
-  const copy = REASON_DIALOG_COPY[target.action];
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<ReasonValues>({
-    resolver: zodResolver(reasonSchema),
-    defaultValues: { reason: "" },
-  });
-
-  function submit(values: ReasonValues) {
-    onSubmit(values.reason);
-  }
-
-  return (
-    <form
-      onSubmit={handleSubmit(submit)}
-      noValidate
-      className="flex flex-col gap-5"
-    >
-      <DialogHeader>
-        <DialogTitle>{copy.title}</DialogTitle>
-        <DialogDescription>
-          {copy.description} This applies to {target.submission.landlordName}
-          &apos;s submission.
-        </DialogDescription>
-      </DialogHeader>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${fieldId}-reason`}>Reason</Label>
-        <Textarea
-          id={`${fieldId}-reason`}
-          rows={4}
-          aria-invalid={errors.reason !== undefined}
-          aria-describedby={
-            errors.reason === undefined ? undefined : `${fieldId}-reason-error`
-          }
-          {...register("reason")}
-        />
-        <FieldError
-          id={`${fieldId}-reason-error`}
-          message={errors.reason?.message}
-        />
-      </div>
-
-      <DialogFooter>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onCancel}
-          className="h-11 rounded-full text-sm font-semibold tracking-normal normal-case"
-        >
-          Cancel
-        </Button>
-        <Button
-          type="submit"
-          variant={target.action === "rejected" ? "destructive" : "default"}
-          className="h-11 rounded-full text-sm font-semibold tracking-normal normal-case"
-        >
-          {copy.submitLabel}
-        </Button>
-      </DialogFooter>
-    </form>
-  );
+function reasonCopy(target: ReasonDialogTarget | null): ReviewReasonCopy {
+  if (target === null) return CLOSED_REASON_COPY;
+  const base = REASON_DIALOG_COPY[target.action];
+  const description =
+    target.action === "rejected"
+      ? `One resubmission permitted — be specific about what to fix. This applies to ${target.submission.landlordName}'s submission.`
+      : `${target.submission.landlordName} sees this note on their verification page and can add documents.`;
+  return { ...base, description };
 }
 
 function VerificationQueueSkeleton() {

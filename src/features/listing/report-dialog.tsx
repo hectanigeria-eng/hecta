@@ -19,7 +19,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { useSession } from "@/hooks/use-session";
 import { useHectaStore } from "@/lib/store";
-import type { Listing, ReportCategory } from "@/lib/types";
+import type { Listing, ReportCategory, ReportStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const REASON_MIN_LENGTH = 10;
@@ -39,6 +39,24 @@ const REPORT_CATEGORY_LABELS: Record<ReportCategory, string> = {
   agent_posing: "Agent posing as landlord",
   scam_listing: "Scam listing",
   spam_user: "Spam user",
+};
+
+const REPORT_STATUS_COPY: Record<
+  ReportStatus,
+  { title: string; className: string }
+> = {
+  open: {
+    title: "Under review",
+    className: "bg-secondary-100 text-secondary-900",
+  },
+  dismissed: {
+    title: "Dismissed",
+    className: "bg-muted text-muted-foreground",
+  },
+  actioned: {
+    title: "Actioned",
+    className: "bg-primary-100 text-primary-800",
+  },
 };
 
 const reportSchema = z.object({
@@ -121,20 +139,43 @@ export function ReportDialog({
             Report this listing
           </DialogTitle>
           <DialogDescription>
-            {existingReport !== undefined
-              ? "You've already reported this listing — our team is reviewing it."
-              : "Tell us what's wrong. Hecta reviews every report within 24 hours."}
+            {existingReport === undefined
+              ? "Tell us what's wrong. Hecta reviews every report within 24 hours."
+              : existingReport.status === "open"
+                ? "You've already reported this listing — our team is reviewing it."
+                : "You reported this listing. Here's what our team decided."}
           </DialogDescription>
         </DialogHeader>
 
         {existingReport !== undefined ? (
           <div className="flex flex-col gap-4">
             <div className="rounded-2xl bg-paper-2 px-3.5 py-3 text-sm">
-              <p className="font-semibold text-ink">
-                {REPORT_CATEGORY_LABELS[existingReport.category]}
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-semibold text-ink">
+                  {REPORT_CATEGORY_LABELS[existingReport.category]}
+                </p>
+                <span
+                  className={cn(
+                    "rounded-full px-2.5 py-1 text-xs font-semibold",
+                    REPORT_STATUS_COPY[existingReport.status].className,
+                  )}
+                >
+                  {REPORT_STATUS_COPY[existingReport.status].title}
+                </span>
+              </div>
               <p className="mt-1 text-muted-ink">{existingReport.reason}</p>
             </div>
+            {existingReport.status !== "open" &&
+              existingReport.resolutionNote !== undefined && (
+                <div className="rounded-2xl border border-border px-3.5 py-3 text-sm">
+                  <p className="text-xs font-semibold tracking-wide text-muted-ink uppercase">
+                    Hecta&apos;s note
+                  </p>
+                  <p className="mt-1 text-ink">
+                    {existingReport.resolutionNote}
+                  </p>
+                </div>
+              )}
             <DialogFooter>
               <Button
                 type="button"

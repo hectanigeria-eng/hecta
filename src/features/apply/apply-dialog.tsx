@@ -47,7 +47,6 @@ function profileSummary(profile: IntentProfile): string {
   return [
     TIMELINE_SUMMARY_LABELS[profile.timeline],
     PAYMENT_PLAN_SUMMARY_LABELS[profile.paymentPlan],
-    `${formatNaira(profile.budgetMin)}–${formatNaira(profile.budgetMax)}`,
   ].join(" · ");
 }
 
@@ -55,12 +54,6 @@ export interface ApplyDialogProps {
   listing: Listing;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /**
-   * "contact" is the same flow with different copy — per PRD AP-04,
-   * messaging a landlord only unlocks once you've applied, so "Contact"
-   * opens this same dialog rather than a separate messaging entry point.
-   */
-  origin?: "apply" | "contact";
 }
 
 /**
@@ -70,12 +63,7 @@ export interface ApplyDialogProps {
  * `submitApplication` — which throws if the active user has no intentProfile
  * — is never called without one already persisted.
  */
-export function ApplyDialog({
-  listing,
-  open,
-  onOpenChange,
-  origin = "apply",
-}: ApplyDialogProps) {
+export function ApplyDialog({ listing, open, onOpenChange }: ApplyDialogProps) {
   const { user } = useSession();
   const applications = useHectaStore((state) => state.applications);
   const submitApplication = useHectaStore((state) => state.submitApplication);
@@ -136,9 +124,7 @@ export function ApplyDialog({
           <DialogDescription>
             {showProfileForm
               ? "Under a minute, and it's the first thing landlords see — helps you stand out as a serious applicant."
-              : origin === "contact"
-                ? "Messaging unlocks once you apply — landlords reply to applicants, not browsers."
-                : "Your profile goes to the landlord along with your application."}
+              : "Your profile goes to the landlord along with your application. Messaging opens once they respond."}
           </DialogDescription>
         </DialogHeader>
 

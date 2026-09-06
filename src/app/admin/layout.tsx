@@ -5,6 +5,7 @@ import {
   HouseLineIcon,
   SealCheckIcon,
   SquaresFourIcon,
+  UsersThreeIcon,
 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import type { DashboardNavItem } from "@/components/layout/dashboard-sidebar";
@@ -23,6 +24,9 @@ import { useHectaStore } from "@/lib/store";
 // session to read from. Mirrors `src/app/dashboard/layout.tsx`.
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const verifications = useHectaStore((state) => state.verifications);
+  const identityVerifications = useHectaStore(
+    (state) => state.identityVerifications,
+  );
   const listings = useHectaStore((state) => state.listings);
   const reports = useHectaStore((state) => state.reports);
 
@@ -36,7 +40,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       href: "/admin/verifications",
       label: "Verifications",
       icon: <SealCheckIcon className="size-5" />,
-      badge: pendingVerificationCount(verifications),
+      badge:
+        pendingVerificationCount(verifications) +
+        pendingVerificationCount(identityVerifications),
     },
     {
       href: "/admin/listings",
@@ -49,6 +55,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       label: "Reports",
       icon: <FlagIcon className="size-5" />,
       badge: openReportCount(reports),
+    },
+    {
+      href: "/admin/users",
+      label: "Users",
+      icon: <UsersThreeIcon className="size-5" />,
     },
   ];
 

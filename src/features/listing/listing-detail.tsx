@@ -103,31 +103,18 @@ export function ListingDetail({ id }: ListingDetailProps) {
   const { requireVerified, gateOpen, setGateOpen } = useGate();
 
   const [applyOpen, setApplyOpen] = useState(false);
-  // Contact reuses the apply dialog with different copy — per PRD AP-04,
-  // messaging a landlord only unlocks once the seeker has applied, so there
-  // is no separate "contact" flow to build.
-  const [applyOrigin, setApplyOrigin] = useState<"apply" | "contact">("apply");
   const [reportOpen, setReportOpen] = useState(false);
 
   // ─── Action handlers ────────────────────────────────────────────────────
-  // Task 11 wraps all four below in the verification gate; Task 12 wired
-  // apply/contact to the real ApplyDialog and Task 13 wires report to the
-  // real ReportDialog. This remains the only place this page decides what
-  // an action does.
+  // Every action routes through the verification gate. There is no
+  // "contact" handler on purpose — per PRD AP-04 messaging only unlocks
+  // once a landlord responds to an application. This remains the only place
+  // this page decides what an action does.
   function handleSave() {
     requireVerified(() => toggleSaved(id));
   }
   function handleApply() {
-    requireVerified(() => {
-      setApplyOrigin("apply");
-      setApplyOpen(true);
-    });
-  }
-  function handleContact() {
-    requireVerified(() => {
-      setApplyOrigin("contact");
-      setApplyOpen(true);
-    });
+    requireVerified(() => setApplyOpen(true));
   }
   function handleReport() {
     requireVerified(() => setReportOpen(true));
@@ -173,7 +160,6 @@ export function ListingDetail({ id }: ListingDetailProps) {
         listing={listing}
         open={applyOpen}
         onOpenChange={setApplyOpen}
-        origin={applyOrigin}
       />
       <ReportDialog
         listing={listing}
@@ -317,7 +303,6 @@ export function ListingDetail({ id }: ListingDetailProps) {
               isSaved={isSaved}
               onApply={handleApply}
               onSave={handleSave}
-              onContact={handleContact}
             />
           </CostBreakdownCard>
 

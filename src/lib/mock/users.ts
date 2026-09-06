@@ -7,6 +7,7 @@ export const MOCK_USERS: User[] = [
     name: "Guest",
     identityVerified: false,
     landlordVerified: false,
+    status: "active",
   },
   {
     id: "user-tunde",
@@ -14,11 +15,10 @@ export const MOCK_USERS: User[] = [
     name: "Tunde Bakare",
     identityVerified: true,
     landlordVerified: false,
+    status: "active",
     intentProfile: {
       timeline: "within_1_month",
       paymentPlan: "full",
-      budgetMin: 1_500_000,
-      budgetMax: 4_000_000,
     },
   },
   {
@@ -27,6 +27,7 @@ export const MOCK_USERS: User[] = [
     name: "Amaka Obi",
     identityVerified: true,
     landlordVerified: true,
+    status: "active",
   },
   {
     id: "user-admin",
@@ -34,6 +35,7 @@ export const MOCK_USERS: User[] = [
     name: "Hecta Admin",
     identityVerified: true,
     landlordVerified: false,
+    status: "active",
   },
   // Extra seeker users — authors of the seeded applications in activity.ts.
   {
@@ -42,11 +44,10 @@ export const MOCK_USERS: User[] = [
     name: "Chidi Eze",
     identityVerified: true,
     landlordVerified: false,
+    status: "active",
     intentProfile: {
       timeline: "immediate",
       paymentPlan: "full",
-      budgetMin: 3_000_000,
-      budgetMax: 6_500_000,
     },
   },
   {
@@ -55,12 +56,21 @@ export const MOCK_USERS: User[] = [
     name: "Fatima Suleiman",
     identityVerified: true,
     landlordVerified: false,
+    status: "active",
     intentProfile: {
       timeline: "exploring",
       paymentPlan: "instalments",
-      budgetMin: 500_000,
-      budgetMax: 1_800_000,
     },
+  },
+  // Tenant whose identity check is still waiting on admin review — backs the
+  // pending row in the admin's tenant verification queue.
+  {
+    id: "user-ngozi",
+    personaId: "tenant",
+    name: "Ngozi Okafor",
+    identityVerified: false,
+    landlordVerified: false,
+    status: "active",
   },
   // Extra landlord — owns the pending (unverified) verification submission.
   {
@@ -69,6 +79,7 @@ export const MOCK_USERS: User[] = [
     name: "Emeka Nwachukwu",
     identityVerified: true,
     landlordVerified: false,
+    status: "active",
   },
   // Seed landlords backing rows 3–36 of the listing inventory.
   {
@@ -77,6 +88,7 @@ export const MOCK_USERS: User[] = [
     name: "Bola Adesanya",
     identityVerified: true,
     landlordVerified: true,
+    status: "active",
   },
   {
     id: "ll-seed-2",
@@ -84,6 +96,7 @@ export const MOCK_USERS: User[] = [
     name: "Ifeoma Chukwu",
     identityVerified: true,
     landlordVerified: true,
+    status: "active",
   },
   {
     id: "ll-seed-3",
@@ -91,5 +104,6 @@ export const MOCK_USERS: User[] = [
     name: "Suleiman Danjuma",
     identityVerified: true,
     landlordVerified: true,
+    status: "active",
   },
 ];

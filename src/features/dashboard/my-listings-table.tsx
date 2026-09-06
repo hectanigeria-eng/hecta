@@ -2,11 +2,13 @@
 
 import {
   DotsThreeVerticalIcon,
+  FunnelSimpleIcon,
   HouseLineIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -34,6 +36,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { ListingStatusChip } from "@/features/dashboard/listing-status-chip";
+import { MyListingsToolbar } from "@/features/dashboard/my-listings-toolbar";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useSession } from "@/hooks/use-session";
 import {
@@ -41,6 +45,14 @@ import {
   formatRelativeDays,
   pricePeriodLabel,
 } from "@/lib/format";
+import {
+  DEFAULT_LANDLORD_LISTING_FILTERS,
+  filterLandlordListings,
+  hasActiveLandlordListingFilters,
+  type LandlordListingFilters,
+  type LandlordListingSort,
+  sortLandlordListings,
+} from "@/lib/landlord-listings";
 import { useHectaStore } from "@/lib/store";
 import type { Listing } from "@/lib/types";
 
@@ -61,16 +73,29 @@ export function MyListingsTable() {
     (state) => state.confirmAvailability,
   );
 
+  const [filters, setFilters] = useState<LandlordListingFilters>(
+    DEFAULT_LANDLORD_LISTING_FILTERS,
+  );
+  const [sort, setSort] = useState<LandlordListingSort>("newest");
+  const debouncedQuery = useDebouncedValue(filters.query);
+
+  const owned = useMemo(
+    () => listings.filter((listing) => listing.landlordId === user.id),
+    [listings, user.id],
+  );
+
+  const mine = useMemo(
+    () =>
+      sortLandlordListings(
+        filterLandlordListings(owned, { ...filters, query: debouncedQuery }),
+        sort,
+      ),
+    [owned, filters, debouncedQuery, sort],
+  );
+
   if (!hydrated) {
     return <MyListingsTableSkeleton />;
   }
-
-  const mine = listings
-    .filter((listing) => listing.landlordId === user.id)
-    .sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
 
   function handleMarkLet(listing: Listing) {
     setListingStatus(listing.id, "let");
@@ -99,7 +124,35 @@ export function MyListingsTable() {
         </Button>
       </div>
 
-      {mine.length === 0 ? (
+      {owned.length > 0 && (
+        <MyListingsToolbar
+          filters={filters}
+          sort={sort}
+          matchCount={mine.length}
+          onFiltersChange={setFilters}
+          onSortChange={setSort}
+        />
+      )}
+
+      {owned.length > 0 &&
+        mine.length === 0 &&
+        hasActiveLandlordListingFilters(filters) && (
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
+            <FunnelSimpleIcon
+              weight="duotone"
+              className="size-10 text-muted-ink"
+            />
+            <h2 className="font-heading text-lg font-semibold text-ink">
+              No listings match
+            </h2>
+            <p className="max-w-sm text-sm text-muted-ink">
+              Try a different search, or clear the filters to see every listing
+              again.
+            </p>
+          </div>
+        )}
+
+      {owned.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
           <HouseLineIcon weight="duotone" className="size-12 text-muted-ink" />
           <h2 className="font-heading text-lg font-semibold text-ink">
@@ -116,7 +169,7 @@ export function MyListingsTable() {
             <Link href="/dashboard/listings/new">+ New listing</Link>
           </Button>
         </div>
-      ) : (
+      ) : mine.length === 0 ? null : (
         <>
           <div className="hidden overflow-hidden rounded-2xl ring-1 ring-border md:block">
             <Table>

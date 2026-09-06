@@ -4,6 +4,7 @@ import {
   ArrowRightIcon,
   FlagIcon,
   HouseLineIcon,
+  IdentificationCardIcon,
   SealCheckIcon,
 } from "@phosphor-icons/react";
 import Link from "next/link";
@@ -87,6 +88,9 @@ const VERIFICATION_DECISION_TONE: Record<VerificationStatus, DecisionTone> = {
 export function AdminOverview() {
   const hydrated = useHydrated();
   const verifications = useHectaStore((state) => state.verifications);
+  const identityVerifications = useHectaStore(
+    (state) => state.identityVerifications,
+  );
   const listings = useHectaStore((state) => state.listings);
   const reports = useHectaStore((state) => state.reports);
 
@@ -102,6 +106,14 @@ export function AdminOverview() {
       count: pendingVerificationCount(verifications),
       href: "/admin/verifications",
       icon: <SealCheckIcon aria-hidden className="size-5" />,
+    },
+    {
+      key: "identity",
+      label: "Tenant identity checks",
+      description: "Seekers waiting to be cleared to apply.",
+      count: pendingVerificationCount(identityVerifications),
+      href: "/admin/verifications",
+      icon: <IdentificationCardIcon aria-hidden className="size-5" />,
     },
     {
       key: "listings",
@@ -132,6 +144,17 @@ export function AdminOverview() {
       href: "/admin/verifications",
     }));
 
+  const identityDecisions: RecentDecisionItem[] = identityVerifications
+    .filter((submission) => isDecidedVerification(submission.status))
+    .map((submission) => ({
+      id: submission.id,
+      headline: submission.userName,
+      statusLabel: VERIFICATION_DECISION_LABEL[submission.status],
+      tone: VERIFICATION_DECISION_TONE[submission.status],
+      timestamp: submission.submittedAt,
+      href: "/admin/verifications",
+    }));
+
   const listingDecisions: RecentDecisionItem[] = listings
     .filter((listing): listing is Listing & { status: "active" | "rejected" } =>
       DECIDED_LISTING_STATUSES.has(listing.status),
@@ -145,7 +168,11 @@ export function AdminOverview() {
       href: "/admin/listings",
     }));
 
-  const recentDecisions = [...verificationDecisions, ...listingDecisions]
+  const recentDecisions = [
+    ...verificationDecisions,
+    ...identityDecisions,
+    ...listingDecisions,
+  ]
     .sort(
       (a, b) =>
         new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
@@ -154,7 +181,10 @@ export function AdminOverview() {
 
   return (
     <div className="flex flex-col gap-8">
-      <section aria-label="Review queues" className="grid gap-4 sm:grid-cols-3">
+      <section
+        aria-label="Review queues"
+        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
         {queueCards.map((queue) => (
           <Card key={queue.key} className="rounded-2xl ring-1 ring-border">
             <CardContent className="flex flex-col gap-4">
@@ -237,8 +267,8 @@ export function AdminOverview() {
 function AdminOverviewSkeleton() {
   return (
     <div className="flex flex-col gap-8" aria-hidden>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {Array.from({ length: 3 }, (_, index) => (
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length skeleton placeholder, never reordered
           <Skeleton key={index} className="h-40 w-full rounded-2xl" />
         ))}

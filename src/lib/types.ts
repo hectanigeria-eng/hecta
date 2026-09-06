@@ -88,9 +88,9 @@ export type PaymentPlan = "full" | "mortgage" | "instalments";
 export interface IntentProfile {
   timeline: Timeline;
   paymentPlan: PaymentPlan;
-  budgetMin: number;
-  budgetMax: number;
 }
+
+export type UserStatus = "active" | "suspended";
 
 export interface User {
   id: string;
@@ -98,6 +98,8 @@ export interface User {
   name: string;
   identityVerified: boolean; // Trust Layer 2
   landlordVerified: boolean; // Trust Layer 1
+  status: UserStatus; // admin-managed; suspended users are blocked at the trust gate
+  suspensionNote?: string; // set by suspendUser — why the account was suspended
   intentProfile?: IntentProfile;
 }
 
@@ -144,6 +146,8 @@ export interface Report {
   reason: string;
   status: ReportStatus;
   createdAt: string;
+  resolutionNote?: string; // set by resolveReport — why dismissed / what was done
+  resolvedAt?: string; // ISO, set by resolveReport
 }
 
 export type OwnershipDocType =
@@ -169,6 +173,24 @@ export interface VerificationSubmission {
   propertyAddress: string;
   ownershipDocType: OwnershipDocType;
   legitimacyDoc: "survey_plan" | "luc_receipt" | "none";
+  status: VerificationStatus;
+  submittedAt: string;
+  reviewNote?: string;
+}
+
+export type IdentityVerificationMethod = "vnin" | "otp";
+
+/**
+ * A tenant/buyer's Trust Layer 2 identity check, queued for admin review.
+ * `reference` is already display-masked (last 4 of the vNIN, or the masked
+ * phone number) — the raw value is never stored in this prototype.
+ */
+export interface IdentityVerificationSubmission {
+  id: string;
+  userId: string;
+  userName: string;
+  method: IdentityVerificationMethod;
+  reference: string;
   status: VerificationStatus;
   submittedAt: string;
   reviewNote?: string;

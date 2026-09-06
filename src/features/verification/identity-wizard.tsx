@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { maskIdentityReference } from "@/lib/admin";
 import { useHectaStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -40,7 +41,7 @@ const STEP_LABELS: readonly string[] = [
   "Choose method",
   "Verify identity",
   "Liveness check",
-  "Done",
+  "Submitted",
 ];
 
 const vninSchema = z.string().length(VNIN_LENGTH);
@@ -78,15 +79,17 @@ export interface IdentityWizardProps {
 }
 
 /**
- * The mock identity wizard behind `/verify`. Every path always succeeds —
- * this is a demo of the *shape* of KYC, not a real integration — but each
- * step still validates its own input through Zod so malformed values can't
- * silently sail through.
+ * The mock identity wizard behind `/verify`. Every path always reaches the
+ * end — this is a demo of the *shape* of KYC, not a real integration — but
+ * each step still validates its own input through Zod so malformed values
+ * can't silently sail through. Finishing does not verify the user: it
+ * queues an identity submission for an admin to approve (mirroring the
+ * landlord side), and the trust gate stays closed until that happens.
  */
 export function IdentityWizard({ nextPath }: IdentityWizardProps) {
   const router = useRouter();
-  const completeIdentityVerification = useHectaStore(
-    (state) => state.completeIdentityVerification,
+  const submitIdentityVerification = useHectaStore(
+    (state) => state.submitIdentityVerification,
   );
 
   const [step, setStep] = useState<WizardStep>(1);
@@ -125,15 +128,20 @@ export function IdentityWizard({ nextPath }: IdentityWizardProps) {
     };
   }, []);
 
-  // Marks the active user identity-verified exactly once, the moment the
-  // success step is reached — guarded by a ref (not just the `step === 4`
-  // check) so React strict-mode's double-invoked effects can't call it twice.
+  // Queues the identity submission exactly once, the moment the final step
+  // is reached — guarded by a ref (not just the `step === 4` check) so React
+  // strict-mode's double-invoked effects can't file it twice. Only a masked
+  // reference ever reaches the store; the raw vNIN / phone stays in local
+  // component state and is gone on unmount.
   useEffect(() => {
-    if (step === 4 && !hasCompletedRef.current) {
+    if (step === 4 && !hasCompletedRef.current && path !== null) {
       hasCompletedRef.current = true;
-      completeIdentityVerification();
+      submitIdentityVerification({
+        method: path,
+        reference: maskIdentityReference(path === "vnin" ? vnin : phone),
+      });
     }
-  }, [step, completeIdentityVerification]);
+  }, [step, path, vnin, phone, submitIdentityVerification]);
 
   // Auto-redirects back to `nextPath` a beat after success, but a visible
   // button (rendered in the step-4 markup below) lets an impatient user skip
@@ -446,11 +454,14 @@ export function IdentityWizard({ nextPath }: IdentityWizardProps) {
             />
           </div>
           <h2 className="font-heading text-xl font-bold text-ink">
-            You&apos;re verified
+            Identity submitted
           </h2>
           <p className="text-sm text-muted-ink">
-            You can now save homes, apply, and message landlords. Taking you
-            back…
+            Our team reviews identity checks within 24 hours. Once approved you
+            can save homes, apply, and message landlords. Taking you back…
+          </p>
+          <p className="text-xs text-muted-ink">
+            Demo tip: switch to the Admin persona to approve it yourself.
           </p>
           <Button
             type="button"
