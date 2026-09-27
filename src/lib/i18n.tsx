@@ -43,7 +43,7 @@ const en = {
     cta: "Browse fee-free homes",
   },
   doMore: {
-    heading: "Do more with Hecta",
+    heading: "Do more with Hecta now",
     browse: "Browse listings",
     search: {
       label: "Search",
@@ -246,7 +246,7 @@ const pcm: DeepPartial<Messages> = {
     cta: "Check houses wey no get fee",
   },
   doMore: {
-    heading: "Do more with Hecta",
+    heading: "Do more with Hecta now",
     browse: "Check listings",
     search: {
       label: "Search",
