@@ -67,6 +67,7 @@ export function Footer() {
             </p>
 
             {/* Newsletter */}
+            {/*
             <div className="mt-8 max-w-md">
               <p className="text-[15px] font-medium text-paper">
                 {t.footer.newsletter}
@@ -88,8 +89,10 @@ export function Footer() {
                 </button>
               </div>
             </div>
+            */}
 
             {/* App download */}
+            {/*
             <div className="mt-8 flex items-center gap-4">
               <div className="grid shrink-0 place-items-center rounded-2xl bg-white p-1.5">
                 <Image
@@ -116,6 +119,7 @@ export function Footer() {
                 </div>
               </div>
             </div>
+            */}
           </div>
 
           {/* Link columns */}
@@ -143,6 +147,7 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
+        {/*
         <div className="mt-14 flex flex-col gap-6 border-t border-white/10 py-8 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3">
             {socials.map(({ Icon, label, href }) => (
@@ -162,17 +167,20 @@ export function Footer() {
             {langShort} · Lagos, Nigeria
           </span>
         </div>
+        */}
 
         {/* Oversized wordmark signature */}
+        {/*
         <div
           aria-hidden="true"
           className="font-heading select-none text-[clamp(4rem,17vw,15rem)] font-bold leading-[0.78] tracking-tight text-white/[0.05]"
         >
           Hecta
         </div>
+        */}
 
         {/* Legal */}
-        <p className="border-t border-white/10 py-8 text-[13px] leading-6 text-paper/45">
+        <p className="mt-14 border-t border-white/10 py-8 text-[13px] leading-6 text-paper/45">
           Copyright © 2025 HECTA. All rights reserved. Hecta is a property
           listings and rentals marketplace operating in Lagos and across
           Nigeria. Hecta verifies landlord identity and ownership documents and

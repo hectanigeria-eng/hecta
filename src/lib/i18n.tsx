@@ -25,12 +25,13 @@ const en = {
     buy: "Buy",
     list: "List property",
     howItWorks: "How it works",
-    getStarted: "Get started",
+    getStarted: "Join waitlist",
   },
   rating: { on: "on" },
   hero: {
-    title: "Rent or buy a home you can trust",
-    browse: "Browse listings",
+    title: "Your next home should cost rent. Not extra fees.",
+    subtitle: "Verified homes. Zero agent fees. Zero legal fees.",
+    browse: "Join waitlist",
   },
   calc: {
     title: "See how much you save",
@@ -160,7 +161,7 @@ const en = {
   cta: {
     line1: "Find your next home",
     line2: "without the stress",
-    button: "Start your search",
+    button: "Join waitlist",
   },
   footer: {
     tagline:

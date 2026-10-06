@@ -62,7 +62,7 @@ export default function RootLayout({
       lang="en"
       className={cn("h-full", inter.variable, bricolage.variable)}
     >
-      <body className="bg-paper text-ink font-sans antialiased">
+      <body className="bg-paper text-ink font-sans antialiased" suppressHydrationWarning>
         <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>

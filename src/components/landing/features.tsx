@@ -80,7 +80,7 @@ function FeatureCard({ feature, index }: { feature: Feature; index: number }) {
       <p className="mt-5 max-w-[470px] text-[17px] leading-relaxed text-ink/80">
         {copy.body}
       </p>
-      {feature.button && (
+      {/* feature.button && (
         <button
           type="button"
           data-waitlist
@@ -89,7 +89,7 @@ function FeatureCard({ feature, index }: { feature: Feature; index: number }) {
           {t.features.learnMore}
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </button>
-      )}
+      ) */}
     </div>
   );
 

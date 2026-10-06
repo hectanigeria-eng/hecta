@@ -66,6 +66,7 @@ export function Benefits() {
             {t.benefits.seekerTitle}
           </h3>
           <BenefitList items={t.benefits.seekerItems} tone="light" />
+          {/*
           <button
             type="button"
             data-waitlist
@@ -74,6 +75,7 @@ export function Benefits() {
             {t.benefits.seekerCta}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </button>
+          */}
         </Reveal>
 
         {/* Landlords */}
@@ -88,6 +90,7 @@ export function Benefits() {
             {t.benefits.landlordTitle}
           </h3>
           <BenefitList items={t.benefits.landlordItems} tone="dark" />
+          {/*
           <button
             type="button"
             data-waitlist
@@ -96,6 +99,7 @@ export function Benefits() {
             {t.benefits.landlordCta}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </button>
+          */}
         </Reveal>
       </div>
     </section>

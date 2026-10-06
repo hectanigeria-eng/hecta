@@ -19,6 +19,9 @@ export default function Home() {
         <Header />
         <Hero />
       </div>
+      <div id="benefits" className="scroll-mt-20">
+        <Benefits />
+      </div>
       <div id="how-it-works" className="scroll-mt-20">
         <DoMore />
       </div>
@@ -28,15 +31,14 @@ export default function Home() {
       <div id="features" className="scroll-mt-20">
         <Features />
       </div>
-      <div id="benefits" className="scroll-mt-20">
-        <Benefits />
-      </div>
       <div id="security" className="scroll-mt-20">
         <Safe />
       </div>
+      {/* 
       <div id="reviews" className="scroll-mt-20">
         <Reviews />
       </div>
+      */}
       <div id="get-started" className="scroll-mt-20">
         <Cta />
       </div>

@@ -38,6 +38,7 @@ export function Cta() {
   return (
     <section className="mx-auto max-w-[1440px] px-6 py-8 md:px-12">
       <Reveal className="overflow-hidden rounded-[40px] bg-deep px-6 py-16 text-center md:py-20">
+        {/* 
         <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
           <Rating
             logo="/figma/googleplay.png"
@@ -56,6 +57,7 @@ export function Cta() {
             on={t.rating.on}
           />
         </div>
+        */}
 
         <h2 className="mx-auto mt-8 max-w-[760px] text-[clamp(2.25rem,5vw,4rem)] font-medium leading-[1.05] tracking-[-0.02em]">
           <span className="text-mint">{t.cta.line1}</span>{" "}

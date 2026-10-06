@@ -42,6 +42,7 @@ export function Earn() {
             <p className="mt-5 max-w-[460px] text-[17px] leading-relaxed text-[#b7c0bf]">
               {t.earn.body}
             </p>
+            {/*
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <button
                 type="button"
@@ -58,6 +59,7 @@ export function Earn() {
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </a>
             </div>
+            */}
           </div>
 
           <div className="relative flex justify-center lg:justify-end">

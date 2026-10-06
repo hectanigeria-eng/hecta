@@ -49,7 +49,7 @@ export function Hero() {
       <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#0a2413]/85 via-[#0a2413]/35 to-transparent" />
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-[#0a2413]/70 via-transparent to-[#0a2413]/20" />
 
-      <div className="mx-auto grid min-h-[760px] max-w-[1440px] grid-cols-1 items-center gap-12 px-6 pb-12 pt-[150px] md:px-12 lg:grid-cols-[1fr_auto] lg:pb-16">
+      <div className="mx-auto grid min-h-dvh max-w-[1440px] grid-cols-1 items-center gap-12 px-6 pb-12 pt-[150px] md:px-12 lg:grid-cols-[1fr_auto] lg:pb-16">
         <div className="max-w-[640px]">
           <Reveal
             as="h1"
@@ -57,7 +57,12 @@ export function Hero() {
           >
             {t.hero.title}
           </Reveal>
-          <Reveal delay={120}>
+          <Reveal delay={100}>
+            <p className="mt-5 text-[18px] font-medium text-white/90 md:text-[20px]">
+              {t.hero.subtitle}
+            </p>
+          </Reveal>
+          <Reveal delay={200}>
             <button
               type="button"
               data-waitlist
@@ -74,6 +79,7 @@ export function Hero() {
         </Reveal>
       </div>
 
+      {/* 
       <div className="relative z-10 mx-auto -mt-2 flex max-w-[1440px] flex-wrap items-center gap-x-8 gap-y-3 px-6 pb-10 md:px-12">
         <Rating
           logo="/figma/googleplay.png"
@@ -92,6 +98,7 @@ export function Hero() {
           on={t.rating.on}
         />
       </div>
+      */}
     </section>
   );
 }
