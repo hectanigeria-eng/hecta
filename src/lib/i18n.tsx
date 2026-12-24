@@ -106,7 +106,7 @@ const en = {
   benefits: {
     eyebrow: "Why Hecta",
     heading: "Whether you’re moving in or renting out",
-    sub: "Hecta is built for both sides of the deal — fair, fast, and free of the fees and games.",
+    sub: "Hecta is built for both sides of the deal, fair, fast, and free of the fees and games.",
     seekerTag: "For home seekers",
     seekerTitle: "Find a home, fee-free",
     seekerCta: "Browse listings",
