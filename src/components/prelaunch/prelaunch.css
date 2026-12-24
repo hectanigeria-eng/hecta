@@ -1,0 +1,1905 @@
+.hecta-launch * {
+  box-sizing: border-box;
+}
+.hecta-launch {
+  margin: 0;
+  color: var(--ink);
+  font:
+    400 16px / 1.55 var(--font-sans),
+    Arial,
+    sans-serif;
+  letter-spacing: -0.022em;
+}
+.hecta-launch button,
+.hecta-launch input,
+.hecta-launch select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+.hecta-launch button,
+.hecta-launch select,
+.hecta-launch summary {
+  cursor: pointer;
+}
+.hecta-launch button {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.hecta-launch a {
+  color: inherit;
+  text-decoration: none;
+}
+.hecta-launch a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.hecta-launch :focus-visible {
+  outline: 3px solid #ff9e28;
+  outline-offset: 4px;
+}
+.hecta-launch h1,
+.hecta-launch h2,
+.hecta-launch h3,
+.hecta-launch p {
+  margin: 0;
+}
+.hecta-launch h1,
+.hecta-launch h2,
+.hecta-launch h3 {
+  font-weight: 510;
+  letter-spacing: -0.06em;
+  line-height: 1.035;
+}
+.hecta-launch .icon {
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: middle;
+}
+.hecta-launch .wrap {
+  width: min(86%, 1260px);
+  margin: auto;
+}
+.hecta-launch .hero {
+  position: relative;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(8, 26, 16, 0.79),
+      rgba(10, 43, 21, 0.58) 40%,
+      rgba(10, 35, 15, 0.05) 76%
+    ),
+    linear-gradient(0deg, #0b160b77, transparent 70%),
+    url("/images/hecta-img-6.webp") center 49% / cover;
+  color: white;
+  border-radius: 0 0 clamp(30px, 4vw, 68px) clamp(30px, 4vw, 68px);
+  overflow: hidden;
+  padding-top: clamp(22px, 3vw, 46px);
+}
+.hecta-launch nav,
+.hecta-launch footer,
+.hecta-launch .row,
+.hecta-launch .tally,
+.hecta-launch .tags,
+.hecta-launch .line,
+.hecta-launch .actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hecta-launch nav {
+  background: #fff;
+  color: var(--ink);
+  padding: 16px 3.1%;
+  border-radius: 46px;
+  gap: 2.3vw;
+  font-size: 14px;
+  letter-spacing: -0.03em;
+  font-weight: 550;
+}
+.hecta-launch .brand {
+  display: block;
+  width: 119px;
+}
+.hecta-launch .home {
+  margin-right: auto;
+}
+.hecta-launch .btn {
+  padding: 16px 26px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  background: var(--green);
+  color: white;
+  border-radius: 40px;
+  font-size: 16px;
+  font-weight: 580;
+  line-height: 1.3;
+  transition:
+    transform 0.18s,
+    background 0.18s;
+}
+.hecta-launch .btn:hover {
+  transform: translateY(-2px);
+  background: #064910;
+}
+.hecta-launch nav .btn {
+  font-size: 14px;
+  padding: 14px 24px;
+}
+.hecta-launch .stage {
+  display: grid;
+  grid-template-columns: 56% 44%;
+  align-items: center;
+  min-height: clamp(610px, 51vw, 785px);
+  padding-top: clamp(50px, 7vw, 105px);
+}
+.hecta-launch .copy {
+  padding-bottom: clamp(66px, 8vw, 125px);
+  position: relative;
+  z-index: 1;
+}
+.hecta-launch h1 {
+  font-size: clamp(44px, 5.5vw, 81px);
+  letter-spacing: -0.06em;
+  line-height: 1.045;
+  text-shadow: 0 1px 16px #05180722;
+}
+.hecta-launch .copy p {
+  margin: 24px 0 32px;
+  font-size: clamp(17px, 1.4vw, 21px);
+  max-width: 26em;
+  line-height: 1.5;
+  text-wrap: pretty;
+  color: #fff;
+}
+.hecta-launch .actions {
+  justify-content: flex-start;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.hecta-launch .actions a {
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.hecta-launch .demo {
+  position: relative;
+  align-self: end;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  font-size: clamp(13px, 1.115vw, 16px);
+  color: var(--ink);
+  user-select: none;
+}
+.hecta-launch .phone {
+  position: relative;
+  background: #fff;
+  border: 0.86em solid #070707;
+  box-shadow:
+    0 0 0 0.16em #545451,
+    0 0 0 0.24em #121212,
+    0 15px 60px #0006;
+  border-radius: 3.5em 3.5em 0 0;
+  width: 23em;
+  height: 36.4em;
+  border-bottom: none;
+  padding: 2.45em 1.15em 0;
+  overflow: hidden;
+}
+.hecta-launch .phone:after {
+  content: "";
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  top: 0;
+  height: 1.4em;
+  border-radius: 0 0 1.2em 1.2em;
+  background: #070707;
+}
+.hecta-launch .screen-title {
+  font-size: 1.2em;
+  font-weight: 620;
+  letter-spacing: -0.04em;
+}
+.hecta-launch .screen-title .icon {
+  margin-right: 0.25em;
+}
+.hecta-launch .tags {
+  gap: 0.35em;
+  margin: 1.15em 0;
+  font-size: 0.83em;
+}
+.hecta-launch .tags span {
+  padding: 0.54em 0.8em;
+  border: 1px solid #d7dfd8;
+  border-radius: 3em;
+  white-space: nowrap;
+}
+.hecta-launch .tags .icon {
+  width: 0.95em;
+  margin-left: 0.35em;
+}
+.hecta-launch .listing {
+  position: relative;
+}
+.hecta-launch .listing > img {
+  width: 100%;
+  height: 12.45em;
+  object-fit: cover;
+  border-radius: 1.3em;
+  display: block;
+}
+.hecta-launch .example {
+  position: absolute;
+  top: 1em;
+  left: 1em;
+  background: #004a13;
+  color: white;
+  font-size: 0.73em;
+  padding: 0.36em 0.88em;
+  border-radius: 2em;
+}
+.hecta-launch .heart {
+  position: absolute;
+  right: 0.75em;
+  top: 0.75em;
+  background: white;
+  padding: 0.45em;
+  border-radius: 50%;
+  display: flex;
+}
+.hecta-launch .price {
+  margin: 0.6em 0 0.2em;
+  font-size: 1.22em;
+  font-weight: 700;
+  color: #08381b;
+}
+.hecta-launch .price small {
+  font-weight: 460;
+  font-size: 0.7em;
+}
+.hecta-launch .meta {
+  font-size: 0.79em;
+  color: #505b54;
+  margin-top: 0.32em;
+}
+.hecta-launch .tally {
+  position: absolute;
+  bottom: 2.1em;
+  background: white;
+  box-shadow: 0 10px 38px #10180638;
+  border-radius: 1.65em;
+  width: 104%;
+  max-width: 31em;
+  padding: 1.18em 1.7em;
+  line-height: 1.42;
+}
+.hecta-launch .tally span {
+  font-size: 1.03em;
+  color: #607064;
+}
+.hecta-launch .tally b {
+  display: block;
+  color: #074618;
+  font-size: 1.42em;
+  font-weight: 580;
+  letter-spacing: -0.05em;
+}
+.hecta-launch .tally span:first-child b {
+  color: var(--ink);
+}
+.hecta-launch .split {
+  display: grid;
+  grid-template-columns: 1fr 1.06fr;
+  align-items: center;
+  gap: 7%;
+  padding: clamp(76px, 8vw, 132px) 0;
+}
+.hecta-launch h2 {
+  font-size: clamp(40px, 4.65vw, 72px);
+  text-wrap: balance;
+}
+.hecta-launch .body {
+  max-width: 27em;
+  color: #46554b;
+  font-size: clamp(16px, 1.3vw, 20px);
+  margin: 24px 0 30px;
+  line-height: 1.58;
+}
+.hecta-launch .scene {
+  padding: clamp(26px, 4vw, 66px) 8%;
+  border-radius: 34px;
+  background:
+    linear-gradient(#071c2333, #102c1988),
+    url("/images/hecta-img-8.webp") center / cover;
+}
+.hecta-launch .calc {
+  padding: clamp(20px, 2.05vw, 32px);
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0px 16px 55px #0b210f42;
+  font-size: 15px;
+}
+.hecta-launch .switch {
+  background: var(--mist);
+  border-radius: 40px;
+  padding: 4px;
+  display: flex;
+  font-size: 13px;
+}
+.hecta-launch .switch button {
+  border-radius: 40px;
+  padding: 6px 12px;
+}
+.hecta-launch .switch [aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 4px #10221622;
+}
+.hecta-launch .entry {
+  border: 1px solid #c1d0c2;
+  border-radius: 14px;
+  padding: 13px 15px;
+  margin: 18px 0 10px;
+  gap: 8px;
+  font-size: 23px;
+  font-weight: 540;
+  display: flex;
+  align-items: center;
+}
+.hecta-launch .entry input {
+  border: none;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  background: none;
+}
+.hecta-launch .entry small {
+  font-size: 14px;
+  color: #516459;
+  white-space: nowrap;
+}
+.hecta-launch .line {
+  padding: 12px 0;
+  border-bottom: 1px solid #e7ebe7;
+  gap: 8px;
+}
+.hecta-launch .line select {
+  border: 0;
+  background: var(--mist);
+  border-radius: 9px;
+  padding: 5px;
+  margin-left: 5px;
+}
+.hecta-launch .line b {
+  font-weight: 550;
+}
+.hecta-launch .total {
+  padding-top: 19px;
+  color: #045416;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.hecta-launch .total output {
+  font-size: clamp(21px, 2vw, 33px);
+  letter-spacing: -0.055em;
+  font-weight: 620;
+}
+.hecta-launch .calc p {
+  font-size: 12px;
+  color: #526356;
+  margin-top: 12px;
+  letter-spacing: -0.01em;
+}
+.hecta-launch details {
+  border-bottom: 1px solid #bfcbbf;
+  padding: 20px 0;
+}
+.hecta-launch summary {
+  font-size: clamp(18px, 1.6vw, 25px);
+  font-weight: 540;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  letter-spacing: -0.04em;
+  align-items: center;
+}
+.hecta-launch summary::-webkit-details-marker {
+  display: none;
+}
+.hecta-launch details[open] .icon {
+  transform: rotate(45deg);
+}
+.hecta-launch details p {
+  padding: 12px 6% 0 0;
+  color: #47564a;
+  max-width: 32em;
+}
+.hecta-launch footer {
+  border-top: 1px solid #dce5d9;
+  padding: 30px 0;
+  gap: 22px;
+  font-size: 14px;
+}
+.hecta-launch footer img.brand {
+  width: 95px;
+}
+.hecta-launch dialog {
+  width: min(450px, 92%);
+  border: 0;
+  padding: 38px;
+  border-radius: 28px;
+  color: var(--ink);
+}
+.hecta-launch dialog::backdrop {
+  background: #071309a8;
+  backdrop-filter: blur(5px);
+}
+.hecta-launch dialog h2 {
+  font-size: 36px;
+  margin: 22px 0 14px;
+}
+.hecta-launch dialog input {
+  font-size: 16px;
+  display: block;
+  border: 1px solid #b2c5b6;
+  border-radius: 12px;
+  padding: 12px;
+  width: 100%;
+  margin: 6px 0 16px;
+  background: white;
+}
+.hecta-launch dialog .btn {
+  width: 100%;
+}
+.hecta-launch dialog label {
+  font-size: 14px;
+  font-weight: 540;
+}
+.hecta-launch dialog .brand {
+  width: 94px;
+}
+.hecta-launch .close {
+  padding: 7px;
+  background: #edf2ea;
+  border-radius: 100%;
+  display: flex;
+}
+body:has(.hecta-launch dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 1050px) {
+  .hecta-launch .wrap {
+    width: 90%;
+  }
+  .hecta-launch .stage {
+    min-height: 550px;
+  }
+  .hecta-launch .demo {
+    font-size: 1.24vw;
+  }
+  .hecta-launch .split {
+    gap: 5%;
+  }
+  .hecta-launch .scene {
+    padding: 32px 5%;
+  }
+  .hecta-launch .calc {
+    font-size: 14px;
+  }
+  .hecta-launch nav {
+    padding: 13px 22px;
+  }
+  .hecta-launch .copy p {
+    max-width: 92%;
+  }
+  .hecta-launch .copy {
+    padding-bottom: 65px;
+  }
+  .hecta-launch .tally {
+    width: 100%;
+  }
+}
+@media (max-width: 800px) {
+  .hecta-launch nav a:not(.home) {
+    display: none;
+  }
+  .hecta-launch .brand {
+    width: 98px;
+  }
+  .hecta-launch nav {
+    padding: 10px 14px 10px 21px;
+  }
+  .hecta-launch nav .btn {
+    padding: 12px 19px;
+  }
+  .hecta-launch .stage,
+  .hecta-launch .split {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+  .hecta-launch .hero {
+    background-position: 58% center;
+    isolation: isolate;
+  }
+  .hecta-launch .hero:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      #02150c55,
+      #02150caa 37%,
+      #02150c77 53%,
+      transparent 75%
+    );
+    z-index: -1;
+  }
+  .hecta-launch .stage {
+    padding-top: 56px;
+  }
+  .hecta-launch .copy {
+    padding: 0 1.2vw;
+  }
+  .hecta-launch .copy p {
+    max-width: 430px;
+  }
+  .hecta-launch .demo {
+    font-size: min(2.87vw, 14px);
+    margin: 12px auto 0;
+    width: min(100%, 440px);
+  }
+  .hecta-launch .phone {
+    height: 34.8em;
+  }
+  .hecta-launch .tally {
+    bottom: 1.4em;
+  }
+  .hecta-launch .listing > img {
+    height: 11em;
+  }
+  .hecta-launch .split {
+    padding: 64px 0;
+  }
+  .hecta-launch h1 {
+    font-size: clamp(31px, 9.4vw, 64px);
+  }
+  .hecta-launch h2 {
+    font-size: clamp(35px, 8vw, 55px);
+  }
+  .hecta-launch .body {
+    margin: 17px 0 23px;
+  }
+  .hecta-launch .scene {
+    padding: 35px 6%;
+  }
+  .hecta-launch .copy p {
+    font-size: 17px;
+    margin: 18px 0 26px;
+  }
+  .hecta-launch .actions {
+    gap: 16px;
+  }
+  .hecta-launch .actions a {
+    font-size: 14px;
+  }
+  .hecta-launch .actions .btn {
+    padding: 14px 20px;
+  }
+  .hecta-launch footer {
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+}
+@media (max-width: 440px) {
+  .hecta-launch .stage {
+    padding-top: 47px;
+  }
+  .hecta-launch .calc {
+    padding: 16px;
+    font-size: 13px;
+  }
+  .hecta-launch .switch {
+    font-size: 12px;
+  }
+  .hecta-launch .switch button {
+    padding: 5px 8px;
+  }
+  .hecta-launch .scene {
+    padding: 26px 4%;
+    border-radius: 25px;
+  }
+  .hecta-launch .entry {
+    font-size: 20px;
+  }
+  .hecta-launch .line select {
+    margin: 0;
+  }
+  .hecta-launch .actions .btn {
+    font-size: 15px;
+    gap: 8px;
+  }
+  .hecta-launch .copy p {
+    font-size: 16px;
+  }
+  .hecta-launch dialog {
+    padding: 26px;
+  }
+  .hecta-launch footer {
+    gap: 10px;
+  }
+  .hecta-launch .tally {
+    font-size: 1.03em;
+  }
+  .hecta-launch footer img.brand {
+    width: 75px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hecta-launch * {
+    transition: none;
+  }
+}
+
+.hecta-launch {
+  --green: var(--color-primary-500);
+  --ink: var(--color-ink);
+  --mist: var(--color-paper);
+  --amber: var(--color-secondary-500);
+  --deep: var(--color-deep);
+  --heading: var(--font-display), Arial, sans-serif;
+  --gentle: var(--color-paper-2);
+  --shade: var(--color-muted-ink);
+  --edge: color-mix(in oklch, var(--ink) 15%, transparent);
+  --space: clamp(74px, 8vw, 128px);
+}
+.hecta-launch {
+  background: var(--color-canvas);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+}
+.hecta-launch h1,
+.hecta-launch h2,
+.hecta-launch h3,
+.hecta-launch .screen-title,
+.hecta-launch .price,
+.hecta-launch .total output,
+.hecta-launch .tally b,
+.hecta-launch .step strong {
+  font-family: var(--heading);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+}
+.hecta-launch h1 {
+  font-size: clamp(43px, 5.15vw, 79px);
+  line-height: 1.045;
+}
+.hecta-launch h2 {
+  font-size: clamp(40px, 4.45vw, 68px);
+  line-height: 1.06;
+}
+.hecta-launch h3 {
+  font-size: clamp(22px, 2.15vw, 34px);
+  line-height: 1.12;
+}
+.hecta-launch nav {
+  font-weight: 500;
+  font-size: 15px;
+  border-radius: 64px;
+  background: white;
+  padding: clamp(16px, 1.8vw, 29px) 4%;
+}
+.hecta-launch .brand {
+  width: 108px;
+}
+.hecta-launch nav .btn,
+.hecta-launch .btn {
+  color: var(--ink);
+  background: var(--amber);
+  font-weight: 600;
+  letter-spacing: -0.016em;
+  font-size: 15px;
+  padding: 14px 25px;
+}
+.hecta-launch nav .btn {
+  padding: 11px 22px;
+}
+.hecta-launch .btn:hover {
+  background: var(--color-secondary-400);
+}
+.hecta-launch .btn:active {
+  transform: scale(0.98);
+}
+.hecta-launch .actions a {
+  border: 1px solid #ffffff95;
+  border-radius: 45px;
+  padding: 13px 22px;
+  line-height: 1.3;
+  background: #04140930;
+  font-weight: 500;
+}
+.hecta-launch .hero .actions a:hover,
+.hecta-launch .hero .actions a:focus-visible {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+  text-decoration: none;
+}
+.hecta-launch .actions {
+  gap: 14px;
+}
+.hecta-launch .copy p {
+  font-weight: 450;
+  max-width: 25em;
+}
+.hecta-launch .price {
+  font-weight: 650;
+}
+.hecta-launch .tally b {
+  font-weight: 600;
+  color: var(--green);
+}
+.hecta-launch .tally span,
+.hecta-launch .meta,
+.hecta-launch .body,
+.hecta-launch .calc p {
+  color: var(--shade);
+}
+.hecta-launch .tally {
+  max-width: 32.6em;
+}
+.hecta-launch .phone {
+  height: 36.7em;
+}
+.hecta-launch .calc {
+  position: relative;
+  box-shadow:
+    0 0 0 14px #ffffff4a,
+    0 12px 45px #0717065c;
+  border-radius: 26px;
+  padding: clamp(20px, 2.35vw, 36px);
+}
+.hecta-launch .scene {
+  padding: clamp(49px, 6.3vw, 100px) 11%;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+.hecta-launch .entry {
+  color: var(--ink);
+  border-color: var(--edge);
+}
+.hecta-launch .total {
+  color: var(--green);
+}
+.hecta-launch .total output {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.hecta-launch .line {
+  border-color: var(--edge);
+}
+.hecta-launch .line label {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.hecta-launch .line b {
+  text-align: right;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.hecta-launch .line small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--shade);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.hecta-launch .split {
+  align-items: start;
+  gap: 5%;
+  grid-template-columns: 1fr 1fr;
+}
+.hecta-launch .split h2 {
+  margin-top: 4px;
+}
+.hecta-launch .split .body {
+  max-width: 26em;
+}
+.hecta-launch .promise,
+.hecta-launch .closing,
+.hecta-launch .lease,
+.hecta-launch .keyshot {
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  color: white;
+  border-radius: 32px;
+  background: var(--deep);
+}
+.hecta-launch .promise {
+  display: grid;
+  grid-template-columns: 51% 49%;
+  align-items: center;
+  padding: 0 0 0 5%;
+  min-height: clamp(480px, 43vw, 630px);
+}
+.hecta-launch .back {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hecta-launch .promise:before,
+.hecta-launch .closing:before,
+.hecta-launch .lease:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #061c11ed, #0d2e1d9c 55%, #12321942);
+}
+.hecta-launch .promise > div:first-of-type {
+  padding-block: 60px;
+}
+.hecta-launch .promise h2 {
+  max-width: 8.5em;
+}
+.hecta-launch .promise ul {
+  margin: 26px 0 40px;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  list-style: none;
+}
+.hecta-launch .promise li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(15px, 1.19vw, 18px);
+}
+.hecta-launch .promise li .icon {
+  filter: invert(1);
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.hecta-launch .sample {
+  background: white;
+  color: var(--ink);
+  border-radius: 24px 0 0;
+  padding: 0 0 30px;
+  align-self: end;
+  box-shadow: 0 0 0 19px #ffffff47;
+  margin: 70px 0 0 7%;
+  position: relative;
+  font-size: clamp(16px, 1.5vw, 24px);
+}
+.hecta-launch .sample .listing > img {
+  border-radius: 24px 0 0;
+  height: clamp(220px, 23vw, 345px);
+  object-position: center 52%;
+}
+.hecta-launch .sampleText {
+  padding: 3% 6% 0;
+}
+.hecta-launch .sample .price {
+  margin: 0 0 0.45em;
+  font-size: 1.55em;
+}
+.hecta-launch .sample strong {
+  font-weight: 550;
+}
+.hecta-launch .sample .meta {
+  font-size: 0.75em;
+}
+.hecta-launch .steps {
+  padding-block: var(--space);
+  text-align: center;
+}
+.hecta-launch .steps h2 {
+  max-width: 13em;
+  margin: auto;
+}
+.hecta-launch .lead {
+  margin: 16px 0 38px;
+  color: var(--shade);
+  font-size: clamp(16px, 1.3vw, 20px);
+  text-wrap: pretty;
+}
+.hecta-launch .four {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: left;
+  gap: clamp(14px, 2vw, 36px);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.hecta-launch .step {
+  position: relative;
+  background: var(--green);
+  color: white;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(20px, 2vw, 32px);
+  border-radius: 20px;
+  min-height: clamp(255px, 21vw, 332px);
+}
+.hecta-launch .step strong {
+  display: inline-block;
+  background: white;
+  color: var(--ink);
+  font-size: clamp(26px, 2.5vw, 39px);
+  font-weight: 650;
+  line-height: 1;
+  padding: 5px 8px 6px;
+  border-radius: 10px;
+}
+.hecta-launch .step:nth-child(even) {
+  background: var(--amber);
+  color: var(--ink);
+}
+.hecta-launch .step:nth-child(even) strong {
+  background: var(--ink);
+  color: white;
+}
+.hecta-launch .step .icon {
+  position: absolute;
+  z-index: -1;
+  right: -15%;
+  bottom: -10%;
+  width: 78%;
+  height: auto;
+  filter: invert(1);
+  opacity: 0.085;
+  transform: rotate(-12deg);
+}
+.hecta-launch .step:nth-child(even) .icon {
+  opacity: 0.19;
+}
+.hecta-launch .step h3 {
+  margin: 1em 0 12px;
+}
+.hecta-launch .step p,
+.hecta-launch .small p,
+.hecta-launch .lease p {
+  font-size: clamp(14px, 1.08vw, 17px);
+  line-height: 1.52;
+  text-wrap: pretty;
+}
+.hecta-launch .tools h2 {
+  max-width: 12em;
+  text-wrap: initial;
+}
+.hecta-launch .pair,
+.hecta-launch .three {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.hecta-launch .pair > div {
+  min-height: clamp(405px, 35vw, 535px);
+  border-radius: 26px;
+}
+.hecta-launch .lease {
+  padding: 6%;
+}
+.hecta-launch .lease:before {
+  background: linear-gradient(#0b2218ed, #0b221881 54%, #0b221831);
+}
+.hecta-launch .lease p {
+  max-width: 30em;
+  margin-top: 12px;
+}
+.hecta-launch .lease h3 {
+  font-size: clamp(29px, 2.5vw, 40px);
+}
+.hecta-launch .sheet {
+  position: absolute;
+  width: 86%;
+  top: 47%;
+  left: 17%;
+  transform: rotate(-5deg);
+  background: white;
+  color: var(--ink);
+  border-radius: 20px;
+  padding: 5% 7% 7% 5%;
+  box-shadow: 0 0 0 13px #fff5;
+  font-size: clamp(14px, 1.1vw, 17px);
+}
+.hecta-launch .sheet strong {
+  font: 550 clamp(19px, 1.7vw, 28px) var(--heading);
+  display: block;
+  margin-bottom: 12px;
+}
+.hecta-launch .sheet span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--edge);
+  padding: 2.4% 4%;
+  margin: 1.8% 0;
+  border-radius: 11px;
+}
+.hecta-launch .sheet span .icon {
+  opacity: 0.65;
+}
+.hecta-launch .three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 18px;
+}
+.hecta-launch .small {
+  padding: clamp(24px, 2.1vw, 36px);
+  background: var(--mist);
+  border-radius: 20px;
+}
+.hecta-launch .small h3 {
+  font-size: clamp(22px, 1.82vw, 29px);
+  margin-bottom: 12px;
+}
+.hecta-launch .small p {
+  color: var(--color-ink-2);
+}
+.hecta-launch .questions {
+  max-width: 995px;
+  padding-block: var(--space);
+}
+.hecta-launch .questions h2 {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.hecta-launch details {
+  padding: 0;
+  margin-top: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: white;
+}
+.hecta-launch summary {
+  font: 500 clamp(18px, 1.55vw, 24px) / 1.3 var(--heading);
+  padding: 18px 24px;
+  letter-spacing: -0.018em;
+}
+.hecta-launch summary .icon {
+  background: var(--mist);
+  padding: 9px;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+.hecta-launch details[open] summary .icon {
+  transform: none;
+  background: var(--amber);
+}
+.hecta-launch details p {
+  padding: 0 26px 24px;
+  max-width: 50em;
+  color: var(--shade);
+  font-size: 16px;
+}
+.hecta-launch .closing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: clamp(65px, 8vw, 120px) 6%;
+  margin-bottom: var(--space);
+}
+.hecta-launch .closing h2 {
+  max-width: 11em;
+  text-wrap: initial;
+}
+.hecta-launch .closing p {
+  max-width: 30em;
+  margin-top: 20px;
+  font-size: clamp(16px, 1.35vw, 20px);
+}
+.hecta-launch .closing .btn {
+  flex-shrink: 0;
+}
+.hecta-launch .closing:before {
+  background: linear-gradient(90deg, #061d14e8, #12382080 72%, #091f1555);
+}
+.hecta-launch footer {
+  display: block;
+  background: var(--green);
+  color: white;
+  border: none;
+  position: relative;
+  padding: clamp(54px, 6vw, 95px) 0 34px;
+  isolation: isolate;
+  overflow: hidden;
+}
+.hecta-launch footer:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0.043;
+  background: none;
+}
+.hecta-launch .footgrid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 5%;
+}
+.hecta-launch .footgrid div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 12px;
+}
+.hecta-launch .footgrid strong {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--color-primary-100);
+}
+.hecta-launch .footgrid p {
+  max-width: 22em;
+  margin-top: 8px;
+}
+.hecta-launch .footgrid img.brand {
+  width: 138px;
+}
+.hecta-launch .footgrid button:hover {
+  text-decoration: underline;
+}
+.hecta-launch .footer-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  padding: 24px 4%;
+  background: var(--color-primary-50);
+  color: var(--ink);
+  border-radius: 22px;
+  margin: 6% 0;
+}
+.hecta-launch .footer-cta .btn {
+  background: var(--deep);
+  color: white;
+  flex-shrink: 0;
+}
+.hecta-launch .footer-cta .icon {
+  filter: invert(1);
+}
+.hecta-launch .footnote {
+  font-size: 13px;
+}
+.hecta-launch dialog {
+  width: min(492px, 94%);
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+}
+.hecta-launch dialog input {
+  background: var(--gentle);
+  border: 1px solid var(--edge);
+  font-weight: 450;
+}
+.hecta-launch dialog .roles {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 2px;
+  background: var(--mist);
+  border-radius: 40px;
+  padding: 4px;
+  margin: 20px 0;
+}
+.hecta-launch .roles [role="tab"] {
+  font-size: 14px;
+  line-height: 1.25;
+  min-height: 42px;
+  border-radius: 32px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.hecta-launch .roles [aria-selected="true"] {
+  background: var(--green);
+  color: white;
+}
+.hecta-launch .roles [aria-selected="false"]:hover {
+  background: var(--color-primary-100);
+}
+.hecta-launch dialog .duo:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.hecta-launch dialog fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.hecta-launch dialog label {
+  display: block;
+  min-width: 0;
+}
+.hecta-launch dialog input {
+  min-width: 0;
+  line-height: 1.32;
+}
+.hecta-launch dialog input:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+.hecta-launch dialog [type="submit"] {
+  margin-top: 5px;
+}
+@media (max-width: 530px) {
+  .hecta-launch dialog .roles {
+    margin: 16px 0;
+  }
+  .hecta-launch .roles [role="tab"] {
+    font-size: 13px;
+  }
+  .hecta-launch dialog .duo:not([hidden]) {
+    gap: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .hecta-launch dialog {
+    padding: 16px;
+  }
+  .hecta-launch .roles [role="tab"] {
+    font-size: 12px;
+  }
+  .hecta-launch dialog input {
+    padding: 10px 8px;
+  }
+  .hecta-launch dialog label {
+    font-size: 13px;
+  }
+}
+@media (max-height: 680px) {
+  .hecta-launch dialog {
+    padding-block: 16px;
+  }
+  .hecta-launch dialog .roles {
+    margin: 12px 0;
+  }
+  .hecta-launch dialog h2 {
+    font-size: 28px;
+    margin: 12px 0;
+  }
+  .hecta-launch dialog input {
+    padding-block: 9px;
+    margin: 4px 0 10px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .hecta-launch .scene {
+    padding: 45px 8%;
+  }
+  .hecta-launch .step {
+    padding: 20px;
+  }
+  .hecta-launch .sheet {
+    left: 12%;
+    width: 94%;
+    top: 50%;
+  }
+  .hecta-launch .pair > div {
+    min-height: 430px;
+  }
+  .hecta-launch .copy p {
+    max-width: 94%;
+  }
+  .hecta-launch .promise ul {
+    padding-right: 14px;
+  }
+  .hecta-launch .four {
+    gap: 14px;
+  }
+  .hecta-launch .actions a,
+  .hecta-launch .actions .btn {
+    font-size: 14px;
+    padding: 13px 17px;
+  }
+}
+@media (max-width: 950px) {
+  .hecta-launch .four {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hecta-launch .step {
+    min-height: 218px;
+  }
+  .hecta-launch .step .icon {
+    width: 55%;
+  }
+  .hecta-launch .step h3 {
+    margin: 20px 0 10px;
+  }
+  .hecta-launch .scene {
+    padding: 30px 6%;
+  }
+  .hecta-launch .calc {
+    box-shadow: 0 0 0 9px #fff5;
+  }
+  .hecta-launch .split {
+    gap: 4%;
+  }
+  .hecta-launch .line label {
+    gap: 0;
+  }
+  .hecta-launch .line select {
+    margin-left: 4px;
+  }
+  .hecta-launch .promise {
+    grid-template-columns: 53% 47%;
+  }
+  .hecta-launch .sample {
+    padding-bottom: 50px;
+  }
+  .hecta-launch .pair > div {
+    min-height: 400px;
+  }
+  .hecta-launch .sheet {
+    top: 53%;
+  }
+  .hecta-launch .actions {
+    gap: 10px;
+  }
+  .hecta-launch .actions a,
+  .hecta-launch .actions .btn {
+    padding: 12px 14px;
+  }
+  .hecta-launch .three {
+    gap: 10px;
+  }
+  .hecta-launch .small {
+    padding: 20px;
+  }
+}
+@media (max-width: 800px) {
+  .hecta-launch nav {
+    padding: 12px 19px;
+  }
+  .hecta-launch .brand {
+    width: 91px;
+  }
+  .hecta-launch nav .btn {
+    padding: 11px 18px;
+    font-size: 14px;
+  }
+  .hecta-launch .split {
+    grid-template-columns: 100%;
+    gap: 26px;
+    padding: var(--space) 0;
+  }
+  .hecta-launch .copy p {
+    max-width: 26em;
+  }
+  .hecta-launch .hero h1 {
+    font-size: clamp(31px, 8.8vw, 62px);
+  }
+  .hecta-launch .phone {
+    height: 35em;
+  }
+  .hecta-launch .split h2,
+  .hecta-launch h2 {
+    font-size: clamp(36px, 7.5vw, 52px);
+  }
+  .hecta-launch .promise {
+    display: block;
+    padding: 0 6%;
+  }
+  .hecta-launch .promise > div:first-of-type {
+    padding: 40px 0;
+  }
+  .hecta-launch .promise ul {
+    gap: 10px;
+    margin: 23px 0 27px;
+  }
+  .hecta-launch .sample {
+    margin: 0 auto;
+    border-radius: 22px 22px 0 0;
+    width: 90%;
+    box-shadow: 0 0 0 10px #fff5;
+    padding-bottom: 22px;
+    max-width: 420px;
+  }
+  .hecta-launch .sample .listing > img {
+    height: 190px;
+    border-radius: 22px 22px 0 0;
+  }
+  .hecta-launch .pair,
+  .hecta-launch .three {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .hecta-launch .three {
+    margin-top: 12px;
+  }
+  .hecta-launch .pair .keyshot {
+    min-height: 290px;
+  }
+  .hecta-launch .sheet {
+    top: 45%;
+    max-width: 465px;
+  }
+  .hecta-launch .lease {
+    padding: 32px 7%;
+  }
+  .hecta-launch .questions h2 {
+    margin-bottom: 28px;
+  }
+  .hecta-launch .closing {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 52px 7%;
+  }
+  .hecta-launch .footer-cta {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 26px;
+    margin: 40px auto;
+    gap: 18px;
+  }
+  .hecta-launch .footgrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  .hecta-launch .footgrid > div:first-child {
+    grid-column: span 2;
+  }
+  .hecta-launch .footgrid img.brand {
+    width: 112px;
+  }
+  .hecta-launch .footgrid p {
+    max-width: 300px;
+  }
+  .hecta-launch .footgrid strong {
+    font-size: 14px;
+  }
+  .hecta-launch .line label {
+    gap: 6px;
+  }
+  .hecta-launch .scene {
+    padding: 44px 8%;
+  }
+  .hecta-launch summary {
+    padding: 16px 17px;
+  }
+  .hecta-launch summary .icon {
+    height: 34px;
+    width: 34px;
+    padding: 7px;
+  }
+  .hecta-launch details p {
+    padding: 0 18px 22px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 530px) {
+  .hecta-launch {
+    --space: 58px;
+  }
+  .hecta-launch .actions a,
+  .hecta-launch .actions .btn {
+    font-size: 14px;
+    padding: 13px 16px;
+  }
+  .hecta-launch .actions {
+    gap: 10px;
+  }
+  .hecta-launch .actions .btn {
+    gap: 6px;
+  }
+  .hecta-launch .scene {
+    padding: 30px 5%;
+  }
+  .hecta-launch .calc {
+    padding: 18px 15px;
+  }
+  .hecta-launch .line label {
+    gap: 0;
+  }
+  .hecta-launch .line b {
+    font-size: 14px;
+  }
+  .hecta-launch .lead {
+    margin-bottom: 24px;
+  }
+  .hecta-launch .step {
+    padding: 16px;
+    min-height: 200px;
+    border-radius: 15px;
+  }
+  .hecta-launch .step h3 {
+    font-size: 23px;
+  }
+  .hecta-launch .step p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .hecta-launch .four {
+    gap: 10px;
+  }
+  .hecta-launch .step strong {
+    font-size: 24px;
+  }
+  .hecta-launch .pair .keyshot {
+    min-height: 230px;
+  }
+  .hecta-launch .pair .lease {
+    min-height: 365px;
+  }
+  .hecta-launch .sheet {
+    top: 51%;
+    font-size: 13px;
+  }
+  .hecta-launch .footnote {
+    font-size: 12px;
+  }
+  .hecta-launch .promise,
+  .hecta-launch .closing {
+    border-radius: 23px;
+  }
+  .hecta-launch .promise li {
+    font-size: 14px;
+  }
+  .hecta-launch .sample .listing > img {
+    height: 155px;
+  }
+  .hecta-launch .sample {
+    font-size: 14px;
+  }
+  .hecta-launch .promise ul {
+    padding: 0;
+  }
+  .hecta-launch .tally {
+    font-size: 0.97em;
+  }
+  .hecta-launch dialog {
+    padding: 22px;
+  }
+  .hecta-launch dialog h2 {
+    font-size: 30px;
+    margin-top: 16px;
+  }
+  .hecta-launch dialog input {
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .hecta-launch .actions .btn,
+  .hecta-launch .actions a {
+    padding: 12px;
+    font-size: 13px;
+  }
+  .hecta-launch .four {
+    grid-template-columns: 1fr;
+  }
+  .hecta-launch .step {
+    min-height: 170px;
+  }
+  .hecta-launch .step .icon {
+    width: 42%;
+  }
+  .hecta-launch .sheet {
+    top: 56%;
+  }
+  .hecta-launch .tally {
+    font-size: 0.92em;
+  }
+  .hecta-launch .switch button {
+    font-size: 11px;
+    padding: 5px 6px;
+  }
+  .hecta-launch .line select {
+    padding: 3px;
+  }
+  .hecta-launch .line {
+    gap: 3px;
+  }
+}
+.hecta-launch .footer-cta .btn .icon {
+  filter: invert(1);
+}
+.hecta-launch .lease {
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hecta-launch .lease .sheet {
+  position: relative;
+  flex: 1;
+  left: auto;
+  top: auto;
+  margin: clamp(44px, 4.1vw, 70px) 0 -9px 9%;
+  width: 97%;
+  padding-bottom: 7%;
+  transform-origin: 50% 50%;
+}
+.hecta-launch .sheet strong {
+  line-height: 1.13;
+}
+.hecta-launch .step p {
+  text-wrap: pretty;
+}
+.hecta-launch .line b {
+  overflow-wrap: anywhere;
+}
+.hecta-launch .line label {
+  flex-shrink: 0;
+}
+@media (max-width: 800px) {
+  .hecta-launch .lease .sheet {
+    margin: 44px 0 -12px 5%;
+    width: 102%;
+    max-width: 500px;
+  }
+  .hecta-launch .promise:before,
+  .hecta-launch .closing:before {
+    background: linear-gradient(110deg, #061c11e6, #0d2e1d9c 70%, #1232196e);
+  }
+}
+/* Keep the ghost wordmark anchored to the footer itself at every width. */
+.hecta-launch .closing {
+  align-items: flex-end;
+}
+.hecta-launch footer {
+  background: var(--green);
+  padding: clamp(38px, 3.5vw, 56px) 0 clamp(26px, 2.35vw, 38px);
+  font-size: clamp(14px, 1.04vw, 16px);
+}
+.hecta-launch footer > .wrap {
+  width: min(88.88%, 1320px);
+}
+.hecta-launch footer:before {
+  inset: auto 0 0;
+  margin-inline: auto;
+  width: min(60%, 800px);
+  height: auto;
+  aspect-ratio: 1006 / 383;
+  background: white;
+  mask: url("/assets/logo/hecta-logo-6.svg") center bottom / contain no-repeat;
+  opacity: 0.055;
+  pointer-events: none;
+}
+.hecta-launch .footgrid {
+  grid-template-columns: 43% 20% 20% 17%;
+  gap: 0;
+  min-height: 0;
+}
+.hecta-launch .footgrid div {
+  gap: clamp(9px, 0.85vw, 14px);
+  padding-right: 14px;
+}
+.hecta-launch .footgrid div:last-child {
+  padding: 0;
+}
+.hecta-launch .footgrid strong {
+  font-weight: 500;
+  color: white;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  font-size: clamp(13px, 1vw, 15px);
+  margin-bottom: 4px;
+}
+.hecta-launch .footgrid img.brand {
+  width: clamp(124px, 11.5vw, 172px);
+}
+.hecta-launch .footgrid p {
+  line-height: 1.46;
+  margin: 6px 0 0;
+  max-width: 17.8em;
+  text-wrap: pretty;
+}
+.hecta-launch .footer-cta {
+  margin: clamp(28px, 2.7vw, 42px) 0 clamp(24px, 2.4vw, 38px);
+  align-items: flex-end;
+  padding: clamp(20px, 1.95vw, 30px) 4%;
+  background: #e4ffec;
+  border-radius: clamp(18px, 1.7vw, 26px);
+  color: var(--deep);
+}
+.hecta-launch .footer-cta p {
+  font: 500 clamp(20px, 1.63vw, 26px) / 1.18 var(--heading);
+  letter-spacing: -0.035em;
+  padding: 0;
+}
+.hecta-launch .footer-cta .btn {
+  background: var(--color-deep-2);
+  color: white;
+  font-size: 15px;
+  line-height: 20px;
+  padding: 10px 23px;
+}
+.hecta-launch .footer-cta .btn:hover {
+  background: var(--color-primary-700);
+}
+.hecta-launch .footnote {
+  font-size: clamp(13px, 1vw, 16px);
+  font-weight: 400;
+}
+
+@media (max-width: 1050px) {
+  .hecta-launch .footgrid {
+    grid-template-columns: 38% 24% 22% 16%;
+  }
+  .hecta-launch .footgrid p {
+    max-width: 16em;
+  }
+  .hecta-launch .footer-cta p {
+    padding-block: 0;
+  }
+}
+@media (max-width: 800px) {
+  .hecta-launch .closing {
+    align-items: flex-start;
+  }
+  .hecta-launch footer {
+    padding: 34px 0 24px;
+  }
+  .hecta-launch footer:before {
+    width: 93%;
+  }
+  .hecta-launch .footgrid {
+    grid-template-columns: 1.2fr 1fr 0.9fr;
+    gap: 24px 0;
+  }
+  .hecta-launch .footgrid > div:first-child {
+    grid-column: 1 / -1;
+    gap: 6px;
+  }
+  .hecta-launch .footgrid p {
+    max-width: 24em;
+  }
+  .hecta-launch .footgrid img.brand {
+    width: 112px;
+  }
+  .hecta-launch .footgrid div {
+    padding-right: 10px;
+  }
+  .hecta-launch .footer-cta {
+    margin: 26px 0 22px;
+    flex-direction: row;
+    gap: 20px;
+    padding: 23px 5%;
+    align-items: flex-end;
+  }
+  .hecta-launch .footer-cta p {
+    padding: 0;
+    font-size: 20px;
+    max-width: 14em;
+  }
+  .hecta-launch .footer-cta .btn {
+    padding: 11px 18px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 540px) {
+  .hecta-launch footer:before {
+    width: 100%;
+  }
+  .hecta-launch .footgrid {
+    grid-template-columns: 1.2fr 1fr 0.8fr;
+    font-size: 13px;
+  }
+  .hecta-launch .footgrid p {
+    font-size: 14px;
+    max-width: 21em;
+  }
+  .hecta-launch .footgrid strong {
+    font-size: 12px;
+  }
+  .hecta-launch .footer-cta {
+    margin: 24px 0 20px;
+    gap: 10px;
+    padding: 18px 5%;
+    border-radius: 18px;
+  }
+  .hecta-launch .footer-cta p {
+    font-size: 18px;
+    max-width: 10.2em;
+    line-height: 1.18;
+    text-wrap: balance;
+  }
+  .hecta-launch .footer-cta .btn {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .hecta-launch .footnote {
+    font-size: 11px;
+  }
+  .hecta-launch .footer-cta .btn {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 359px) {
+  .hecta-launch .footgrid {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 28px;
+  }
+  .hecta-launch .footgrid > div:last-child {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .hecta-launch .footer-cta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .hecta-launch .footer-cta p {
+    max-width: 14em;
+  }
+  .hecta-launch .footnote {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+}
+.hecta-launch .hero nav a:not(.home):is(:hover, :focus-visible) {
+  color: color-mix(
+    in oklch,
+    var(--color-primary-500) 55%,
+    var(--color-primary-400)
+  );
+  text-decoration: none;
+}
+.hecta-launch .icon {
+  display: inline-block;
+  flex-shrink: 0;
+  color: black;
+}
+.hecta-launch dialog {
+  margin: auto;
+}
+.hecta-launch dialog input:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+.hecta-launch dialog button:disabled {
+  background: var(--mist);
+  color: var(--ink);
+  cursor: default;
+  transform: none;
+}
+.hecta-launch .minus,
+.hecta-launch details[open] .plus {
+  display: none;
+}
+.hecta-launch details[open] .minus {
+  display: inline-block;
+}
+.hecta-launch [id] {
+  scroll-margin-top: 32px;
+}
+.hecta-launch .switch button {
+  white-space: nowrap;
+}
+.hecta-launch .entry input {
+  outline-offset: 0;
+}
+.hecta-launch .total output {
+  overflow-wrap: anywhere;
+}
+.hecta-launch .back {
+  max-width: none;
+}
+.hecta-launch .tags .icon {
+  height: 0.95em;
+}
+@media (max-width: 800px) {
+  .hecta-launch .phone .listing > img {
+    height: 11em;
+  }
+}
