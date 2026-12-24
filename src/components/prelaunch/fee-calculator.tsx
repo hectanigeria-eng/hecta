@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ScrollReveal } from "./scroll-reveal";
 
 const money = (n: number) => `₦${n.toLocaleString("en-US")}`;
 const rates = [0, 5, 10, 15, 20, 25, 30, 35];
@@ -18,7 +19,7 @@ export function FeeCalculator() {
   const fee = (rate: number) => Math.round(((annualRent ?? 0) * rate) / 100);
 
   return (
-    <div className="calc">
+    <ScrollReveal className="calc">
       <div className="row">
         <label htmlFor="rent">Enter your rent</label>
         <div className="switch">
@@ -88,6 +89,6 @@ export function FeeCalculator() {
         Estimate based on one year’s rent and your selected rates. Other move-in
         costs may apply.
       </p>
-    </div>
+    </ScrollReveal>
   );
 }

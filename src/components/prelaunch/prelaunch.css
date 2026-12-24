@@ -1903,3 +1903,147 @@ body:has(.hecta-launch dialog[open]) {
     height: 11em;
   }
 }
+
+.hecta-launch .screen-title {
+  position: relative;
+}
+.hecta-launch .playback {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--mist);
+  width: max(28px, 1.65em);
+  aspect-ratio: 1;
+}
+.hecta-launch .playback:hover {
+  background: #dcebdc;
+}
+.hecta-launch .playback .icon {
+  width: 54%;
+  height: 54%;
+  margin: 0;
+}
+.hecta-launch .feed,
+.hecta-launch .tally .rents {
+  display: grid;
+  overflow: hidden;
+  isolation: isolate;
+}
+.hecta-launch .feed {
+  --travel: calc(100% + 1.1em);
+}
+.hecta-launch .tally .rents {
+  --travel: 105%;
+  min-width: 3em;
+}
+.hecta-launch .slide {
+  grid-area: 1 / 1;
+  min-width: 0;
+  font-style: normal;
+}
+.hecta-launch .slide[aria-hidden="true"] {
+  visibility: hidden;
+}
+.hecta-launch .slide.departing,
+.hecta-launch .slide.arriving {
+  animation: hecta-depart 0.96s cubic-bezier(0.57, 0.015, 0.18, 1) backwards;
+}
+.hecta-launch .slide.arriving {
+  animation-name: hecta-arrive;
+}
+.hecta-launch .tally .rents .slide {
+  animation-duration: 0.52s;
+  animation-delay: 0.18s;
+}
+@keyframes hecta-depart {
+  from {
+    visibility: visible;
+  }
+  to {
+    visibility: visible;
+    transform: translateY(calc(-1 * var(--travel)));
+  }
+}
+@keyframes hecta-arrive {
+  from {
+    transform: translateY(var(--travel));
+  }
+}
+.hecta-launch .calc .total output {
+  position: relative;
+  isolation: isolate;
+}
+.hecta-launch .calc .total output:before {
+  content: "";
+  position: absolute;
+  inset: 0 -7px;
+  border-radius: 9px;
+  z-index: -1;
+  background: #dcf3d5;
+  opacity: 0;
+}
+
+.hecta-launch .sample.pending,
+.hecta-launch .sheet.pending {
+  opacity: 0;
+}
+.hecta-launch .sample.reveal {
+  animation: hecta-from-right 1.02s cubic-bezier(0.2, 0.76, 0.26, 1) both;
+}
+.hecta-launch .lease .sheet.reveal {
+  animation: hecta-from-bottom 1.08s cubic-bezier(0.2, 0.76, 0.26, 1) both;
+}
+.hecta-launch .calc.reveal .entry {
+  animation: hecta-hint 1.55s ease-in-out;
+}
+.hecta-launch .calc.reveal output:before {
+  animation: hecta-glow 1.6s 0.61s ease-in-out;
+}
+@keyframes hecta-hint {
+  40% {
+    border-color: #e8a438;
+    box-shadow: 0 0 0 4px #ffb01f26;
+    background-color: #fffbef;
+  }
+}
+@keyframes hecta-glow {
+  45% {
+    opacity: 1;
+  }
+}
+@keyframes hecta-from-right {
+  from {
+    transform: translateX(121%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes hecta-from-bottom {
+  from {
+    transform: translateY(130%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(0) rotate(-5deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hecta-launch .playback {
+    display: none;
+  }
+  .hecta-launch .demo .slide,
+  .hecta-launch .sample.reveal,
+  .hecta-launch .lease .sheet.reveal,
+  .hecta-launch .calc.reveal .entry,
+  .hecta-launch .calc.reveal output:before {
+    animation: none;
+  }
+  .hecta-launch .sample.pending,
+  .hecta-launch .sheet.pending {
+    opacity: 1;
+  }
+}

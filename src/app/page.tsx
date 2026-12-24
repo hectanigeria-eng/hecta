@@ -1,21 +1,17 @@
 import {
-  BathtubIcon,
-  BedIcon,
-  CaretDownIcon,
-  CaretLeftIcon,
   ChatsCircleIcon,
   CheckCircleIcon,
   FileTextIcon,
-  HeartIcon,
   KeyIcon,
   MagnifyingGlassIcon,
-  MapPinIcon,
   MinusIcon,
   PlusIcon,
   SealCheckIcon,
 } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import { FeeCalculator } from "@/components/prelaunch/fee-calculator";
+import { ListingDemo } from "@/components/prelaunch/listing-demo";
+import { ScrollReveal } from "@/components/prelaunch/scroll-reveal";
 import {
   JoinButton,
   LandlordLink,
@@ -77,64 +73,7 @@ function Hero() {
             <a href="#how">How it works</a>
           </div>
         </div>
-        <div
-          className="demo"
-          role="img"
-          aria-label="App preview. Example flat in Ajah at 1.2 million naira per year, with zero agency or legal fees."
-        >
-          <div className="phone">
-            <div className="screen-title">
-              <CaretLeftIcon className="icon" aria-hidden="true" /> Find your
-              home
-            </div>
-            <div className="tags">
-              <span>
-                Price <CaretDownIcon className="icon" aria-hidden="true" />
-              </span>
-              <span>
-                Property type{" "}
-                <CaretDownIcon className="icon" aria-hidden="true" />
-              </span>
-              <span>
-                Beds <CaretDownIcon className="icon" aria-hidden="true" />
-              </span>
-            </div>
-            <div className="listing">
-              <Image
-                alt=""
-                src="/images/hecta-img-2.webp"
-                width={400}
-                height={246}
-                sizes="320px"
-                loading="eager"
-              />
-              <span className="example">Sample listing</span>
-              <span className="heart">
-                <HeartIcon className="icon" aria-hidden="true" />
-              </span>
-            </div>
-            <div className="price">
-              ₦1,200,000<small> / year</small>
-            </div>
-            <strong>One-bedroom flat in Ajah</strong>
-            <div className="meta">
-              <BedIcon className="icon" aria-hidden="true" /> 1 bed &nbsp;{" "}
-              <BathtubIcon className="icon" aria-hidden="true" /> 1 bath &nbsp;{" "}
-              <MapPinIcon className="icon" aria-hidden="true" /> Lagos
-            </div>
-          </div>
-          <div className="tally">
-            <span>
-              Rent / yr<b>₦1.2M</b>
-            </span>
-            <span>
-              Agency fee<b>₦0</b>
-            </span>
-            <span>
-              Legal fee<b>₦0</b>
-            </span>
-          </div>
-        </div>
+        <ListingDemo />
       </div>
     </section>
   );
@@ -189,7 +128,7 @@ function Homes() {
         </ul>
         <JoinButton />
       </div>
-      <div className="sample">
+      <ScrollReveal className="sample">
         <div className="listing">
           <Image
             src="/images/ajah-flat.jpg"
@@ -209,7 +148,7 @@ function Homes() {
             1 bedroom &nbsp; · &nbsp; 1 bathroom &nbsp; · &nbsp; Lagos
           </div>
         </div>
-      </div>
+      </ScrollReveal>
     </section>
   );
 }
@@ -276,7 +215,7 @@ function Agreement() {
             You’ll be able to check the rent, flag changes and sign a digital
             copy when you’re both ready.
           </p>
-          <div className="sheet">
+          <ScrollReveal className="sheet">
             <strong>Sample tenancy agreement</strong>
             <span>
               1. Rent and payment dates{" "}
@@ -290,7 +229,7 @@ function Agreement() {
               3. Notice period{" "}
               <FileTextIcon className="icon" aria-hidden="true" />
             </span>
-          </div>
+          </ScrollReveal>
         </div>
         <div className="keyshot">
           <Image
