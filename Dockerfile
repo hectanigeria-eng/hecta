@@ -23,6 +23,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Cap the build's heap so it GCs under memory pressure instead of being
 # OOM-killed on a memory-constrained build host. Safe for hosts with >=2GB free.
 ENV NODE_OPTIONS=--max-old-space-size=2048
+# Next embeds rewrites during the build. The browser always uses the same origin.
+ARG INTERNAL_API_URL=http://hecta-api:4000
+ARG NEXT_PUBLIC_SITE_URL
+ENV NEXT_PUBLIC_API_URL=/api
 RUN pnpm build
 
 # ---- Runner ----
@@ -32,6 +36,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Coolify routes traffic to this port.
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
+# Server-rendered requests and the readiness endpoint use the same API origin.
+ARG INTERNAL_API_URL=http://hecta-api:4000
+ENV INTERNAL_API_URL=${INTERNAL_API_URL}
 
 # Run as a non-root user.
 RUN addgroup --system --gid 1001 nodejs \
@@ -45,8 +52,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 USER nextjs
 EXPOSE 3000
 
-# Probe the health route using Node (no curl in the base image).
+# Keep the public homepage available when the API is starting or recovering.
+# /api/health remains the end-to-end check for Next, Express and PostgreSQL.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+    CMD ["node", "-e", "fetch('http://127.0.0.1:'+process.env.PORT+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 
 CMD ["node", "server.js"]

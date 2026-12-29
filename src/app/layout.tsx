@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   // Resolves relative OG/icon URLs to absolute ones. Set NEXT_PUBLIC_SITE_URL
   // to the production domain in Coolify; falls back to localhost in dev.
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   ),
   title: siteTitle,
   description: siteDescription,
