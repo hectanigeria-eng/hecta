@@ -5,21 +5,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useHectaStore } from "@/lib/store";
 
-/**
- * Returns a stable callback that restores the demo store to its seeded
- * state and surfaces a confirmation toast. Shared by `ResetDemoButton` and
- * `PersonaSwitcher`'s "Reset demo data" menu item so the reset behavior and
- * its copy live in one place.
- */
 export function useResetDemo(): () => void {
-  const resetDemo = useHectaStore((state) => state.resetDemo);
+  const resetSession = useHectaStore((state) => state.resetSession);
 
-  return () => {
-    resetDemo();
-    toast.success("Demo data reset", {
-      description:
-        "Listings, applications, and messages are back to their seeded state.",
-    });
+  return async () => {
+    if (await resetSession()) toast.success("Returned to guest browsing.");
   };
 }
 
@@ -35,7 +25,7 @@ export function ResetDemoButton({ className }: { className?: string }) {
       onClick={handleReset}
     >
       <ArrowCounterClockwiseIcon className="size-4" data-icon="inline-start" />
-      Reset demo data
+      Return to guest
     </Button>
   );
 }

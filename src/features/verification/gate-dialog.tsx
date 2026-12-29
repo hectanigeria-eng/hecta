@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { useSession } from "@/hooks/use-session";
 import { isActionableVerification } from "@/lib/admin";
+import { useHectaStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 type GateVariant = "verify" | "pending" | "rejected" | "suspended";
@@ -57,7 +58,8 @@ function gateVariant(
  */
 export function GateDialog({ open, onOpenChange }: GateDialogProps) {
   const pathname = usePathname();
-  const { user, isSuspended, identityCheck } = useSession();
+  const { user, isSuspended, identityCheck, isAnonymous } = useSession();
+  const demo = useHectaStore((state) => state.demo);
   const variant = gateVariant(isSuspended, identityCheck);
   // Starts as the bare pathname (matches the server render) and picks up the
   // current query string in an effect once mounted in the browser — reading
@@ -110,7 +112,14 @@ export function GateDialog({ open, onOpenChange }: GateDialogProps) {
       cta: "none",
     },
   };
-  const copy = COPY[variant];
+  const copy = isAnonymous
+    ? {
+        ...COPY.verify,
+        title: "Sign in to continue",
+        description:
+          "Create a tenant account or sign in to verify your identity and contact landlords.",
+      }
+    : COPY[variant];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -142,8 +151,18 @@ export function GateDialog({ open, onOpenChange }: GateDialogProps) {
               asChild
               className="h-11 w-full rounded-full text-sm font-semibold tracking-normal normal-case"
             >
-              <Link href={verifyHref}>
-                {copy.cta === "retry" ? "Try again" : "Verify my identity"}
+              <Link
+                href={
+                  isAnonymous
+                    ? `/login?next=${encodeURIComponent(verifyHref)}`
+                    : verifyHref
+                }
+              >
+                {isAnonymous
+                  ? "Sign in"
+                  : copy.cta === "retry"
+                    ? "Try again"
+                    : "Verify my identity"}
               </Link>
             </Button>
           )}
@@ -160,12 +179,12 @@ export function GateDialog({ open, onOpenChange }: GateDialogProps) {
           </Button>
         </DialogFooter>
 
-        {variant === "verify" && (
+        {demo && variant === "verify" && (
           <p className="text-center text-xs text-muted-ink">
             Demo tip: switching to the Tunde persona skips this.
           </p>
         )}
-        {variant === "pending" && (
+        {demo && variant === "pending" && (
           <p className="text-center text-xs text-muted-ink">
             Demo tip: switch to the Admin persona to approve it yourself.
           </p>

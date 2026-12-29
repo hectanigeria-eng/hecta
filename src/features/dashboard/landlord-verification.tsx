@@ -200,7 +200,7 @@ export function LandlordVerification() {
     );
   }
 
-  if (latest !== undefined) {
+  if (latest !== undefined && latest.status !== "rejected" && latest.status !== "info_requested") {
     return <SubmissionStatusView submission={latest} />;
   }
 

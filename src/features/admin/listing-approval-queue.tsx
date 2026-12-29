@@ -151,14 +151,14 @@ export function ListingApprovalQueue() {
     )
     .slice(0, RECENTLY_REJECTED_LIMIT);
 
-  function handleApprove(listing: Listing) {
-    reviewListing(listing.id, true);
+  async function handleApprove(listing: Listing) {
+    if (!(await reviewListing(listing.id, true))) return;
     toast.success(`"${listing.title}" approved — live on search.`);
   }
 
-  function handleRejectSubmit(reason: string) {
+  async function handleRejectSubmit(reason: string) {
     if (rejectTarget === null) return;
-    reviewListing(rejectTarget.id, false, reason);
+    if (!(await reviewListing(rejectTarget.id, false, reason))) return;
     toast.info(`"${rejectTarget.title}" rejected.`);
     setRejectTarget(null);
   }

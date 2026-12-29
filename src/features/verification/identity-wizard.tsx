@@ -5,6 +5,7 @@ import {
   CaretLeftIcon,
   CheckCircleIcon,
 } from "@phosphor-icons/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
@@ -20,6 +21,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useSession } from "@/hooks/use-session";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { maskIdentityReference } from "@/lib/admin";
 import { useHectaStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -44,7 +47,7 @@ const STEP_LABELS: readonly string[] = [
   "Submitted",
 ];
 
-const vninSchema = z.string().length(VNIN_LENGTH);
+const vninSchema = z.string().length(VNIN_LENGTH).refine(value => value.replace(/\D/g, "").length >= 4);
 const otpDigitSchema = z.string().regex(/^[0-9]$/);
 const phoneSchema = z
   .string()
@@ -108,7 +111,11 @@ export function IdentityWizard({ nextPath }: IdentityWizardProps) {
   const [livenessProgress, setLivenessProgress] = useState(0);
   const livenessIntervalRef = useRef<number | undefined>(undefined);
 
-  const hasCompletedRef = useRef(false);
+  const hydrated = useHydrated();
+  const { user } = useSession();
+  const demo = useHectaStore(state => state.demo);
+  const switchPersona = useHectaStore(state => state.switchPersona);
+  const [submitting, setSubmitting] = useState(false);
 
   const vninIdBase = useId();
   const phoneIdBase = useId();
@@ -127,21 +134,6 @@ export function IdentityWizard({ nextPath }: IdentityWizardProps) {
       }
     };
   }, []);
-
-  // Queues the identity submission exactly once, the moment the final step
-  // is reached — guarded by a ref (not just the `step === 4` check) so React
-  // strict-mode's double-invoked effects can't file it twice. Only a masked
-  // reference ever reaches the store; the raw vNIN / phone stays in local
-  // component state and is gone on unmount.
-  useEffect(() => {
-    if (step === 4 && !hasCompletedRef.current && path !== null) {
-      hasCompletedRef.current = true;
-      submitIdentityVerification({
-        method: path,
-        reference: maskIdentityReference(path === "vnin" ? vnin : phone),
-      });
-    }
-  }, [step, path, vnin, phone, submitIdentityVerification]);
 
   // Auto-redirects back to `nextPath` a beat after success, but a visible
   // button (rendered in the step-4 markup below) lets an impatient user skip
@@ -228,7 +220,7 @@ export function IdentityWizard({ nextPath }: IdentityWizardProps) {
     return true;
   })();
 
-  function handleContinue() {
+  async function handleContinue() {
     if (step === 1) {
       if (path === null) return;
       setStep(2);
@@ -246,8 +238,11 @@ export function IdentityWizard({ nextPath }: IdentityWizardProps) {
       setStep(3);
       return;
     }
-    if (step === 3) {
-      setStep(4);
+    if (step === 3 && path && !submitting) {
+      setSubmitting(true);
+      const saved = await submitIdentityVerification({ method: path, reference: maskIdentityReference(path === "vnin" ? vnin : phone) });
+      setSubmitting(false);
+      if (saved) setStep(4);
     }
   }
 
@@ -263,6 +258,22 @@ export function IdentityWizard({ nextPath }: IdentityWizardProps) {
     if (step === 3) {
       setStep(2);
     }
+  }
+
+  if (!hydrated) return null;
+  if (user.personaId !== "tenant") {
+    return (
+      <div className="flex flex-col gap-4 rounded-3xl bg-card p-6">
+        <h1 className="text-xl font-bold">Use a tenant account to verify your identity</h1>
+        {user.personaId === "anonymous" && (
+          <Button asChild><Link href={`/login?next=${encodeURIComponent("/verify?next=" + encodeURIComponent(nextPath))}`}>Sign in</Link></Button>
+        )}
+        {demo && <Button onClick={() => switchPersona("user-ngozi")}>Continue as Ngozi Okafor</Button>}
+      </div>
+    );
+  }
+  if (user.identityVerified && step !== 4) {
+    return <p className="p-6">Your identity has already been verified.</p>;
   }
 
   const continueLabel =
@@ -460,9 +471,9 @@ export function IdentityWizard({ nextPath }: IdentityWizardProps) {
             Our team reviews identity checks within 24 hours. Once approved you
             can save homes, apply, and message landlords. Taking you back…
           </p>
-          <p className="text-xs text-muted-ink">
-            Demo tip: switch to the Admin persona to approve it yourself.
-          </p>
+          {demo && <p className="text-xs text-muted-ink">
+            Switch to the admin persona to review this demo submission.
+          </p>}
           <Button
             type="button"
             onClick={() => router.replace(nextPath)}
@@ -479,6 +490,7 @@ export function IdentityWizard({ nextPath }: IdentityWizardProps) {
             <Button
               type="button"
               variant="ghost"
+              disabled={submitting}
               onClick={handleBack}
               className="h-11 gap-1 rounded-full px-4 text-sm font-semibold tracking-normal text-muted-ink normal-case"
             >
@@ -491,7 +503,7 @@ export function IdentityWizard({ nextPath }: IdentityWizardProps) {
           <Button
             type="button"
             onClick={handleContinue}
-            disabled={!canContinue}
+            disabled={!canContinue || submitting}
             className="h-11 rounded-full px-6 text-sm font-semibold tracking-normal normal-case"
           >
             {continueLabel}

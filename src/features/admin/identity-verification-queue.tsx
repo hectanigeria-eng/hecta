@@ -112,17 +112,17 @@ export function IdentityVerificationQueue() {
   const selected =
     ordered.find((submission) => submission.id === selectedId) ?? ordered[0];
 
-  function handleApprove(submission: IdentityVerificationSubmission) {
-    reviewIdentityVerification(submission.id, "approved");
+  async function handleApprove(submission: IdentityVerificationSubmission) {
+    if (!(await reviewIdentityVerification(submission.id, "approved"))) return;
     toast.success(
       `${submission.userName} approved — they can now apply and message.`,
     );
   }
 
-  function handleReasonSubmit(reason: string) {
+  async function handleReasonSubmit(reason: string) {
     if (reasonTarget === null) return;
     const { action, submission } = reasonTarget;
-    reviewIdentityVerification(submission.id, action, reason);
+    if (!(await reviewIdentityVerification(submission.id, action, reason))) return;
     toast.info(
       action === "rejected"
         ? `${submission.userName}'s identity check was rejected.`

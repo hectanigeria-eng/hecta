@@ -12,6 +12,7 @@ const DATE_FORMATTER = new Intl.DateTimeFormat("en-NG", {
   day: "numeric",
   month: "short",
   year: "numeric",
+  timeZone: "UTC",
 });
 
 const RELATIVE_DAY_FORMATTER = new Intl.RelativeTimeFormat("en", {

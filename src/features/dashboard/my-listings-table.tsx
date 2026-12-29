@@ -97,19 +97,18 @@ export function MyListingsTable() {
     return <MyListingsTableSkeleton />;
   }
 
-  function handleMarkLet(listing: Listing) {
-    setListingStatus(listing.id, "let");
+  async function handleMarkLet(listing: Listing) {
+    if (!(await setListingStatus(listing.id, "let"))) return;
     toast.info(`Marked "${listing.title}" as let — hidden from search.`);
   }
 
-  function handleMarkSold(listing: Listing) {
-    setListingStatus(listing.id, "sold");
+  async function handleMarkSold(listing: Listing) {
+    if (!(await setListingStatus(listing.id, "sold"))) return;
     toast.info(`Marked "${listing.title}" as sold — hidden from search.`);
   }
 
-  function handleReactivate(listing: Listing) {
-    confirmAvailability(listing.id);
-    setListingStatus(listing.id, "active");
+  async function handleReactivate(listing: Listing) {
+    if (!(await setListingStatus(listing.id, "active"))) return;
     toast.success(`"${listing.title}" reactivated — visible in search again.`);
   }
 

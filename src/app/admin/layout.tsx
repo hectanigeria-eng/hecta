@@ -10,6 +10,7 @@ import {
 import type { ReactNode } from "react";
 import type { DashboardNavItem } from "@/components/layout/dashboard-sidebar";
 import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
+import { MarketplaceSession } from "@/features/session/marketplace-session";
 import { Toaster } from "@/components/ui/sonner";
 import { PersonaGuard } from "@/features/dashboard/persona-guard";
 import {
@@ -19,9 +20,6 @@ import {
 } from "@/lib/admin";
 import { useHectaStore } from "@/lib/store";
 
-// Not a Server Component: every badge count here comes from the client-side
-// demo store (verifications, listings, reports), which has no server-side
-// session to read from. Mirrors `src/app/dashboard/layout.tsx`.
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const verifications = useHectaStore((state) => state.verifications);
   const identityVerifications = useHectaStore(
@@ -64,6 +62,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   ];
 
   return (
+    <MarketplaceSession>
     <>
       <PersonaGuard persona="admin">
         <DashboardSidebar title="Hecta · Admin" items={items}>
@@ -72,5 +71,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       </PersonaGuard>
       <Toaster />
     </>
+    </MarketplaceSession>
   );
 }

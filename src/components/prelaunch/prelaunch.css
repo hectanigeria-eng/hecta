@@ -506,7 +506,7 @@ body:has(.hecta-launch dialog[open]) {
   }
 }
 @media (max-width: 800px) {
-  .hecta-launch nav a:not(.home) {
+  .hecta-launch nav a:not(.home, .sign-in) {
     display: none;
   }
   .hecta-launch .brand {
@@ -1845,6 +1845,30 @@ body:has(.hecta-launch dialog[open]) {
   .hecta-launch .footnote {
     gap: 10px;
     flex-wrap: wrap;
+  }
+}
+.hecta-launch nav .sign-in {
+  padding-block: 12px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+@media (min-width: 801px) and (max-width: 960px) {
+  .hecta-launch nav {
+    font-size: 14px;
+    padding-inline: 20px;
+    gap: 1.5vw;
+  }
+}
+@media (max-width: 370px) {
+  .hecta-launch nav {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  .hecta-launch nav .brand {
+    width: 76px;
+  }
+  .hecta-launch nav .btn {
+    padding-inline: 12px;
   }
 }
 .hecta-launch .hero nav a:not(.home):is(:hover, :focus-visible) {

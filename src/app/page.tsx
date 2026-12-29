@@ -9,6 +9,7 @@ import {
   SealCheckIcon,
 } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
+import Link from "next/link";
 import { FeeCalculator } from "@/components/prelaunch/fee-calculator";
 import { ListingDemo } from "@/components/prelaunch/listing-demo";
 import { ScrollReveal } from "@/components/prelaunch/scroll-reveal";
@@ -53,6 +54,9 @@ function Hero() {
         <a href="#savings">Savings calculator</a>
         <a href="#how">How it works</a>
         <LandlordLink />
+        <Link href="/login" className="sign-in">
+          Sign in
+        </Link>
         <JoinButton />
       </nav>
       <div className="stage wrap">

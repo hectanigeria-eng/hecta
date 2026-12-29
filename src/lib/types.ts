@@ -1,4 +1,4 @@
-export type Intent = "rent" | "buy";
+﻿export type Intent = "rent" | "buy";
 export type PricePeriod = "per_annum" | "per_month" | "outright";
 export type PropertyType =
   | "house"
@@ -28,6 +28,13 @@ export interface OtherCharge {
   label: string;
   amount: number;
   refundable: boolean;
+}
+
+export interface CostBreakdown {
+  price: number;
+  nonRefundable: number;
+  refundable: number;
+  total: number;
 }
 
 export interface GeoPoint {
@@ -72,8 +79,8 @@ export interface Listing {
   verifiedProperty: boolean;
   createdAt: string; // ISO
   lastConfirmedAvailableAt: string; // ISO
-  reconfirmDueAt: string; // ISO — drives "Still available?" prompt
-  reviewNote?: string; // set by reviewListing on rejection — surfaced to the landlord
+  reconfirmDueAt: string; // ISO â€” drives "Still available?" prompt
+  reviewNote?: string; // set by reviewListing on rejection â€” surfaced to the landlord
 }
 
 export type PersonaId = "anonymous" | "tenant" | "landlord" | "admin";
@@ -93,13 +100,17 @@ export interface IntentProfile {
 export type UserStatus = "active" | "suspended";
 
 export interface User {
+  email?: string;
+  emailVerified?: boolean;
+  phone?: string;
+  city?: string;
   id: string;
   personaId: PersonaId;
   name: string;
   identityVerified: boolean; // Trust Layer 2
   landlordVerified: boolean; // Trust Layer 1
   status: UserStatus; // admin-managed; suspended users are blocked at the trust gate
-  suspensionNote?: string; // set by suspendUser — why the account was suspended
+  suspensionNote?: string; // set by suspendUser â€” why the account was suspended
   intentProfile?: IntentProfile;
 }
 
@@ -146,7 +157,7 @@ export interface Report {
   reason: string;
   status: ReportStatus;
   createdAt: string;
-  resolutionNote?: string; // set by resolveReport — why dismissed / what was done
+  resolutionNote?: string; // set by resolveReport â€” why dismissed / what was done
   resolvedAt?: string; // ISO, set by resolveReport
 }
 
@@ -183,7 +194,7 @@ export type IdentityVerificationMethod = "vnin" | "otp";
 /**
  * A tenant/buyer's Trust Layer 2 identity check, queued for admin review.
  * `reference` is already display-masked (last 4 of the vNIN, or the masked
- * phone number) — the raw value is never stored in this prototype.
+ * phone number) â€” the raw value is never stored in this prototype.
  */
 export interface IdentityVerificationSubmission {
   id: string;

@@ -29,6 +29,7 @@ export function ChatView({
   onBack,
 }: ChatViewProps) {
   const sendMessage = useHectaStore((state) => state.sendMessage);
+  const [sending, setSending] = useState(false);
   const [draft, setDraft] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -54,12 +55,15 @@ export function ChatView({
     return () => observer.disconnect();
   }, []);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmed = draft.trim();
     if (trimmed.length === 0) return;
-    sendMessage(summary.thread.id, trimmed);
-    setDraft("");
+    if (sending) return;
+    setSending(true);
+    const saved = await sendMessage(summary.thread.id, trimmed);
+    setSending(false);
+    if (saved) setDraft(current => current === draft ? "" : current);
   }
 
   const { listing, counterpartyName } = summary;
@@ -154,6 +158,7 @@ export function ChatView({
         <Input
           id="message-draft"
           value={draft}
+          maxLength={4000}
           onChange={(event) => setDraft(event.target.value)}
           placeholder="Write a message…"
           autoComplete="off"
@@ -162,7 +167,7 @@ export function ChatView({
         <Button
           type="submit"
           size="icon-lg"
-          disabled={draft.trim().length === 0}
+          disabled={sending || draft.trim().length === 0}
         >
           <PaperPlaneTiltIcon weight="fill" />
           <span className="sr-only">Send message</span>

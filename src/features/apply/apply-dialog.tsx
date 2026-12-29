@@ -68,6 +68,7 @@ export function ApplyDialog({ listing, open, onOpenChange }: ApplyDialogProps) {
   const applications = useHectaStore((state) => state.applications);
   const submitApplication = useHectaStore((state) => state.submitApplication);
 
+  const [sending, setSending] = useState(false);
   const [editingProfile, setEditingProfile] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -95,11 +96,14 @@ export function ApplyDialog({ listing, open, onOpenChange }: ApplyDialogProps) {
     setEditingProfile(false);
   }
 
-  function handleSubmit() {
-    if (alreadyApplied || blocked) return;
-    submitApplication(listing.id, message.trim());
+  async function handleSubmit() {
+    if (alreadyApplied || blocked || sending) return;
+    setSending(true);
+    const saved = await submitApplication(listing.id, message.trim());
+    setSending(false);
+    if (!saved) return;
     toast.success("Application sent — the landlord will see your profile");
-    onOpenChange(false);
+    handleOpenChange(false);
   }
 
   // Reopening this dialog (same listing or a different one) should never
@@ -124,7 +128,7 @@ export function ApplyDialog({ listing, open, onOpenChange }: ApplyDialogProps) {
           <DialogDescription>
             {showProfileForm
               ? "Under a minute, and it's the first thing landlords see — helps you stand out as a serious applicant."
-              : "Your profile goes to the landlord along with your application. Messaging opens once they respond."}
+              : "Your profile goes to the landlord along with your application. Messaging opens when you submit."}
           </DialogDescription>
         </DialogHeader>
 
@@ -215,10 +219,10 @@ export function ApplyDialog({ listing, open, onOpenChange }: ApplyDialogProps) {
                 <Button
                   type="button"
                   onClick={handleSubmit}
-                  disabled={blocked}
+                  disabled={blocked || sending}
                   className="h-11 w-full rounded-full text-sm font-semibold tracking-normal normal-case"
                 >
-                  Send application
+                  {sending ? "Sending…" : "Send application"}
                 </Button>
               )}
             </DialogFooter>

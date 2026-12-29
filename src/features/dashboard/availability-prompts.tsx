@@ -67,21 +67,20 @@ export function AvailabilityPrompts() {
     );
   }
 
-  function handleConfirm(listing: Listing) {
-    confirmAvailability(listing.id);
+  async function handleConfirm(listing: Listing) {
+    if (!(await confirmAvailability(listing.id))) return;
     toast.success(
       "Freshness updated — seekers can see this listing is current",
     );
   }
 
-  function handleTaken(listing: Listing) {
-    setListingStatus(listing.id, "let");
+  async function handleTaken(listing: Listing) {
+    if (!(await setListingStatus(listing.id, "let"))) return;
     toast.info(`Marked "${listing.title}" as let — hidden from search.`);
   }
 
-  function handleReactivate(listing: Listing) {
-    confirmAvailability(listing.id);
-    setListingStatus(listing.id, "active");
+  async function handleReactivate(listing: Listing) {
+    if (!(await setListingStatus(listing.id, "active"))) return;
     toast.success("Reactivated — visible in search again");
   }
 

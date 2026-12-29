@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
+import { api } from "@/lib/api";
 
-// Lightweight liveness probe for Coolify / container orchestrators.
-// Kept dependency-free so it stays fast and never blocks the request path.
 export const dynamic = "force-dynamic";
 
-export function GET() {
-  return NextResponse.json({ status: "ok" }, { status: 200 });
+export async function GET() {
+  try {
+    const { status, database } = await api.getHealth();
+    return NextResponse.json({ status, database });
+  } catch {
+    return NextResponse.json({ status: "unavailable" }, { status: 503 });
+  }
 }

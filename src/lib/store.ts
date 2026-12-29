@@ -1,83 +1,43 @@
+import { toast } from "sonner";
 import { create } from "zustand";
-import {
-  createJSONStorage,
-  persist,
-  type StateStorage,
-} from "zustand/middleware";
-import { RECONFIRM_INTERVAL_DAYS } from "@/constants/marketplace";
-import { shouldAutoSuspend } from "@/lib/marketplace";
-import {
-  MOCK_APPLICATIONS,
-  MOCK_IDENTITY_VERIFICATIONS,
-  MOCK_LISTINGS,
-  MOCK_MESSAGES,
-  MOCK_REPORTS,
-  MOCK_THREADS,
-  MOCK_USERS,
-  MOCK_VERIFICATIONS,
-} from "@/lib/mock";
+import { api, ApiError, type BootstrapData, type ProfileChanges, setApiAuthContext } from "@/lib/api";
 import type {
-  Application,
-  ApplicationStatus,
-  ChatMessage,
-  IdentityVerificationMethod,
-  IdentityVerificationSubmission,
-  IntentProfile,
-  Listing,
-  ListingStatus,
-  MessageThread,
-  Report,
-  ReportCategory,
-  ReportStatus,
-  User,
-  VerificationStatus,
-  VerificationSubmission,
+  ApplicationStatus, IdentityVerificationMethod, IntentProfile, Listing,
+  ListingStatus, ReportCategory, ReportStatus, VerificationStatus, VerificationSubmission,
 } from "@/lib/types";
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
-// Bumped whenever the seed data's shape changes in a way that would leave
-// older persisted browsers with stale/incomplete state (missing fields,
-// missing rows). Bump this again the next time seed data changes shape.
-// Exported so `migratePersistedState`'s pass-through path is testable.
-export const STORE_VERSION = 3;
-const ANONYMOUS_USER_ID = "anonymous";
+const KEY = "hecta-demo";
+const GUEST = "anonymous";
 
-export interface HectaState {
-  activeUserId: string; // "anonymous" default
-  users: User[];
-  listings: Listing[];
-  savedByUser: Record<string, string[]>; // userId -> listingIds
-  applications: Application[];
-  threads: MessageThread[];
-  messages: ChatMessage[];
-  reports: Report[];
-  verifications: VerificationSubmission[];
-  identityVerifications: IdentityVerificationSubmission[];
+export interface HectaState extends BootstrapData {
+  _hasHydrated: boolean;
+  loadError?: string;
+  syncWithBackend: () => Promise<boolean>;
   // actions
-  switchPersona: (userId: string) => void;
+  switchPersona: (userId: string) => Promise<boolean>;
+  updateProfile: (changes: ProfileChanges) => Promise<boolean>;
   submitIdentityVerification: (input: {
     method: IdentityVerificationMethod;
     reference: string;
-  }) => void; // queues a Trust Layer 2 check for the active user; admin approves
+  }) => Promise<boolean>;
   reviewIdentityVerification: (
     id: string,
     status: VerificationStatus,
     note?: string,
-  ) => void; // "approved" sets identityVerified on the submitting user
-  setIntentProfile: (profile: IntentProfile) => void;
-  toggleSaved: (listingId: string) => void;
-  submitApplication: (listingId: string, message: string) => void; // stamps now, attaches profile
+  ) => Promise<boolean>;
+  setIntentProfile: (profile: IntentProfile) => Promise<boolean>;
+  toggleSaved: (listingId: string) => Promise<boolean>;
+  submitApplication: (listingId: string, message: string) => Promise<boolean>;
   markApplicationStatus: (
     applicationId: string,
     status: ApplicationStatus,
-  ) => void; // creates thread on "accepted"/"info_requested" if absent
-  sendMessage: (threadId: string, body: string) => void;
-  ensureThreadForApplication: (applicationId: string) => string; // returns threadId
+  ) => Promise<boolean>;
+  sendMessage: (threadId: string, body: string) => Promise<boolean>;
   submitReport: (
     listingId: string,
     category: ReportCategory,
     reason: string,
-  ) => void; // applies shouldAutoSuspend
+  ) => Promise<boolean>;
   createListing: (
     listing: Omit<
       Listing,
@@ -88,448 +48,200 @@ export interface HectaState {
       | "status"
       | "verifiedProperty"
     >,
-  ) => string; // status "pending_review"
-  setListingStatus: (listingId: string, status: ListingStatus) => void;
-  confirmAvailability: (listingId: string) => void; // bumps freshness + reconfirmDueAt
+  ) => Promise<boolean>;
+  setListingStatus: (listingId: string, status: ListingStatus) => Promise<boolean>;
+  confirmAvailability: (listingId: string) => Promise<boolean>;
   submitVerification: (
     v: Omit<VerificationSubmission, "id" | "status" | "submittedAt">,
-  ) => void;
+  ) => Promise<boolean>;
   reviewVerification: (
     id: string,
     status: VerificationStatus,
     note?: string,
-  ) => void; // "approved" sets landlordVerified on owner
-  reviewListing: (listingId: string, approve: boolean, note?: string) => void; // active | rejected
-  resolveReport: (reportId: string, status: ReportStatus, note: string) => void;
-  suspendUser: (userId: string, note: string) => void;
-  restoreUser: (userId: string) => void;
-  resetDemo: () => void; // restore seed
+  ) => Promise<boolean>;
+  reviewListing: (listingId: string, approve: boolean, note?: string) => Promise<boolean>;
+  resolveReport: (reportId: string, status: ReportStatus, note: string) => Promise<boolean>;
+  suspendUser: (userId: string, note: string) => Promise<boolean>;
+  restoreUser: (userId: string) => Promise<boolean>;
+  resetSession: () => Promise<boolean>;
 }
 
-// Hydration bookkeeping is intentionally kept out of the public HectaState
-// contract (later tasks type against HectaState) but lives on the same
-// store instance so `useHydrated()` can read it directly.
-interface HydrationSlice {
-  _hasHydrated: boolean;
-  setHasHydrated: (hydrated: boolean) => void;
-}
-
-type Store = HectaState & HydrationSlice;
-
-interface SeedData {
-  activeUserId: string;
-  users: User[];
-  listings: Listing[];
-  savedByUser: Record<string, string[]>;
-  applications: Application[];
-  threads: MessageThread[];
-  messages: ChatMessage[];
-  reports: Report[];
-  verifications: VerificationSubmission[];
-  identityVerifications: IdentityVerificationSubmission[];
-}
-
-function seedData(): SeedData {
-  return {
-    activeUserId: ANONYMOUS_USER_ID,
-    users: MOCK_USERS.map((user) => ({ ...user })),
-    listings: MOCK_LISTINGS.map((listing) => ({ ...listing })),
-    savedByUser: {},
-    applications: MOCK_APPLICATIONS.map((application) => ({ ...application })),
-    threads: MOCK_THREADS.map((thread) => ({ ...thread })),
-    messages: MOCK_MESSAGES.map((message) => ({ ...message })),
-    reports: MOCK_REPORTS.map((report) => ({ ...report })),
-    verifications: MOCK_VERIFICATIONS.map((verification) => ({
-      ...verification,
-    })),
-    identityVerifications: MOCK_IDENTITY_VERIFICATIONS.map((verification) => ({
-      ...verification,
-    })),
-  };
-}
-
-/**
- * Decides what to do with a persisted payload found in `localStorage` at
- * store-hydration time. Exported (and kept side-effect free) so it can be
- * unit-tested without touching `localStorage` or React.
- *
- * Seed data has changed shape repeatedly across this build — old persisted
- * state can be missing rows/fields that later features rely on. Rather than
- * try to patch old shapes forward (and risk silently rendering incomplete
- * data), any version other than the current one is discarded outright and
- * replaced with the current seed. A version match is assumed to already be
- * shape-compatible, so the persisted payload passes through unchanged.
- */
-export function migratePersistedState(
-  persistedState: unknown,
-  version: number,
-): unknown {
-  if (version === STORE_VERSION) return persistedState;
-  return seedData();
-}
-
-// A storage that never touches `localStorage` when there is no `window`
-// (Next.js server render / vitest's default "node" environment), so
-// importing this module never throws outside the browser.
-const noopStorage: StateStorage = {
-  getItem: () => null,
-  setItem: () => undefined,
-  removeItem: () => undefined,
+const empty: BootstrapData = {
+  activeUserId: GUEST, demo: false, signedIn: false, users: [], listings: [], savedByUser: {},
+  applications: [], threads: [], messages: [], reports: [], verifications: [], identityVerifications: [],
 };
 
-function browserStorage(): StateStorage {
-  return typeof window === "undefined" ? noopStorage : window.localStorage;
+// Accept the persona from older demo versions. Never merge cached private data into a server response.
+export function storedPersona(): string {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(KEY) ?? "null");
+    const id = saved?.activeUserId ?? saved?.state?.activeUserId;
+    return typeof id === "string" && /^[\w-]{1,100}$/.test(id) ? id : GUEST;
+  } catch {
+    return GUEST;
+  }
 }
 
-export const useHectaStore = create<Store>()(
-  persist(
-    (set, get) => ({
-      ...seedData(),
-      _hasHydrated: false,
-      setHasHydrated: (hydrated) => set({ _hasHydrated: hydrated }),
+function savePersona(activeUserId: string) {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify({ activeUserId }));
+  } catch {
+    // Private browsing may disallow storage. The current tab still works.
+  }
+}
 
-      switchPersona: (userId) => set({ activeUserId: userId }),
+export function leaveDemo() {
+  savePersona(GUEST);
+  setApiAuthContext(GUEST);
+}
 
-      submitIdentityVerification: ({ method, reference }) =>
-        set((state) => {
-          const submission: IdentityVerificationSubmission = {
-            id: crypto.randomUUID(),
-            userId: state.activeUserId,
-            userName:
-              state.users.find((user) => user.id === state.activeUserId)
-                ?.name ?? "Guest",
-            method,
-            reference,
-            status: "submitted",
-            submittedAt: new Date().toISOString(),
-          };
-          // A resubmission supersedes any earlier check for the same user
-          // that hasn't been approved yet (rejected / info requested /
-          // still queued) — the admin should only ever see one live row
-          // per person. An approved record is kept as history.
-          const kept = state.identityVerifications.filter(
-            (candidate) =>
-              candidate.userId !== state.activeUserId ||
-              candidate.status === "approved",
-          );
-          return { identityVerifications: [...kept, submission] };
-        }),
+function upsert<T extends { id: string }>(rows: T[], record: T) {
+  return rows.some(row => row.id === record.id)
+    ? rows.map(row => row.id === record.id ? record : row)
+    : [...rows, record];
+}
 
-      reviewIdentityVerification: (id, status, note) => {
-        const state = get();
-        const submission = state.identityVerifications.find(
-          (candidate) => candidate.id === id,
-        );
-        const decidesIdentity = status === "approved" || status === "rejected";
-        set({
-          identityVerifications: state.identityVerifications.map((candidate) =>
-            candidate.id === id
-              ? {
-                  ...candidate,
-                  status,
-                  reviewNote: note ?? candidate.reviewNote,
-                }
-              : candidate,
-          ),
-          users:
-            decidesIdentity && submission !== undefined
-              ? state.users.map((user) =>
-                  user.id === submission.userId
-                    ? { ...user, identityVerified: status === "approved" }
-                    : user,
-                )
-              : state.users,
-        });
-      },
+function failureMessage(error: unknown) {
+  return error instanceof ApiError ? error.message : "Could not save your changes. Please try again.";
+}
 
-      setIntentProfile: (profile) =>
-        set((state) => ({
-          users: state.users.map((user) =>
-            user.id === state.activeUserId
-              ? { ...user, intentProfile: profile }
-              : user,
-          ),
-        })),
+export const useHectaStore = create<HectaState>()((set, get) => {
+  let revision = 0;
+  let switching = false;
+  let refreshing = false;
+  const pending = new Set<string>();
 
-      toggleSaved: (listingId) =>
-        set((state) => {
-          const current = state.savedByUser[state.activeUserId] ?? [];
-          const next = current.includes(listingId)
-            ? current.filter((id) => id !== listingId)
-            : [...current, listingId];
-          return {
-            savedByUser: { ...state.savedByUser, [state.activeUserId]: next },
-          };
-        }),
+  async function load(userId: string, change = false) {
+    if (pending.size || switching || (!change && refreshing)) {
+      if (change) toast.info("Please wait for the current action to finish.");
+      return false;
+    }
+    if (change) switching = true;
+    else refreshing = true;
+    const version = ++revision;
+    try {
+      let data: BootstrapData;
+      try {
+        data = await api.getBootstrap(userId);
+      } catch (error) {
+        if (change || get()._hasHydrated || !(error instanceof ApiError) || error.status !== 401) throw error;
+        data = await api.getBootstrap(GUEST);
+      }
+      if (version !== revision) return false;
+      if (change && data.activeUserId !== userId) throw new ApiError("Demo accounts are disabled.", 403);
+      const account = data.users.find(user => user.id === data.activeUserId);
+      if (!data.demo || data.signedIn) leaveDemo();
+      else {
+        setApiAuthContext(data.activeUserId, account?.personaId);
+        if (change || !get()._hasHydrated) savePersona(data.activeUserId);
+      }
+      set({ ...data, signedIn: !!data.signedIn, loadError: undefined, _hasHydrated: true });
+      return true;
+    } catch (error) {
+      if (version !== revision) return false;
+      const message = error instanceof ApiError ? error.message : "Unable to load the marketplace.";
+      if (!get()._hasHydrated) set({ loadError: message });
+      else toast.error(message, { id: "marketplace-sync" });
+      return false;
+    } finally {
+      if (change) switching = false;
+      else refreshing = false;
+    }
+  }
 
-      submitApplication: (listingId, message) => {
-        const state = get();
-        const activeUser = state.users.find(
-          (user) => user.id === state.activeUserId,
-        );
-        if (activeUser?.intentProfile === undefined) {
-          // The calling UI is expected to have already collected an
-          // IntentProfile (via setIntentProfile) before an application can be
-          // submitted. Rather than silently fabricating a profile or
-          // dropping the application on the floor, fail loudly so the bug is
-          // caught where the flow was skipped.
-          throw new Error(
-            "submitApplication: active user has no intentProfile set — call setIntentProfile before applying.",
-          );
-        }
-        const application: Application = {
-          id: crypto.randomUUID(),
-          listingId,
-          applicantId: state.activeUserId,
-          message,
-          intentProfile: activeUser.intentProfile,
-          status: "submitted",
-          createdAt: new Date().toISOString(),
-        };
-        set((s) => ({ applications: [...s.applications, application] }));
-      },
+  // A confirmed write invalidates any older in-flight refresh. A failed write
+  // leaves the last server snapshot and the caller's draft intact.
+  async function write<T>(
+    key: string,
+    request: () => Promise<T>,
+    apply: (state: HectaState, result: T) => Partial<BootstrapData>,
+  ) {
+    if (pending.has(key) || switching || !get()._hasHydrated) return false;
+    pending.add(key);
+    revision++;
+    try {
+      const result = await request();
+      set(state => apply(state, result));
+      return true;
+    } catch (error) {
+      toast.error(failureMessage(error));
+      return false;
+    } finally {
+      pending.delete(key);
+    }
+  }
 
-      markApplicationStatus: (applicationId, status) => {
-        set((state) => ({
-          applications: state.applications.map((application) =>
-            application.id === applicationId
-              ? { ...application, status }
-              : application,
-          ),
-        }));
-        if (status === "accepted" || status === "info_requested") {
-          get().ensureThreadForApplication(applicationId);
-        }
-      },
+  return {
+    ...empty,
+    _hasHydrated: false,
+    syncWithBackend: () => load(get().signedIn ? GUEST : get()._hasHydrated ? get().activeUserId : storedPersona()),
+    switchPersona: userId => load(userId, true),
+    resetSession: () => load(GUEST, true),
 
-      sendMessage: (threadId, body) =>
-        set((state) => ({
-          messages: [
-            ...state.messages,
-            {
-              id: crypto.randomUUID(),
-              threadId,
-              senderId: state.activeUserId,
-              body,
-              sentAt: new Date().toISOString(),
-            },
-          ],
-        })),
+    updateProfile: changes => write("profile", () => api.updateProfile(changes),
+      (state, user) => ({ users: upsert(state.users, user) })),
 
-      ensureThreadForApplication: (applicationId) => {
-        const state = get();
-        const existing = state.threads.find(
-          (thread) => thread.applicationId === applicationId,
-        );
-        if (existing !== undefined) return existing.id;
+    setIntentProfile: profile => write("profile", () => api.updateIntentProfile(profile),
+      (state, user) => ({ users: upsert(state.users, user) })),
 
-        const application = state.applications.find(
-          (a) => a.id === applicationId,
-        );
-        if (application === undefined) {
-          throw new Error(
-            `ensureThreadForApplication: no application found with id "${applicationId}".`,
-          );
-        }
-        const listing = state.listings.find(
-          (l) => l.id === application.listingId,
-        );
-        if (listing === undefined) {
-          throw new Error(
-            `ensureThreadForApplication: no listing found with id "${application.listingId}".`,
-          );
-        }
-        const thread: MessageThread = {
-          id: crypto.randomUUID(),
-          applicationId,
-          listingId: listing.id,
-          participantIds: [application.applicantId, listing.landlordId],
-        };
-        set((s) => ({ threads: [...s.threads, thread] }));
-        return thread.id;
-      },
+    toggleSaved: listingId => write("saved", () => api.toggleSaved(listingId),
+      (state, result) => ({ savedByUser: { [state.activeUserId]: result.ids } })),
 
-      submitReport: (listingId, category, reason) => {
-        const state = get();
-        const isDuplicate = state.reports.some(
-          (report) =>
-            report.targetListingId === listingId &&
-            report.reporterId === state.activeUserId,
-        );
-        if (isDuplicate) return;
+    submitApplication: (listingId, message) => write(`apply-${listingId}`, () =>
+      api.submitApplication({ listingId, message }), (state, { application, thread, initialMessage }) => ({
+        applications: upsert(state.applications, application),
+        threads: upsert(state.threads, thread),
+        messages: initialMessage ? upsert(state.messages, initialMessage) : state.messages,
+      })),
 
-        const report: Report = {
-          id: crypto.randomUUID(),
-          targetListingId: listingId,
-          reporterId: state.activeUserId,
-          category,
-          reason,
-          status: "open",
-          createdAt: new Date().toISOString(),
-        };
-        const nextReports = [...state.reports, report];
-        const suspend = shouldAutoSuspend(nextReports, listingId);
-        set({
-          reports: nextReports,
-          listings: suspend
-            ? state.listings.map((listing) =>
-                listing.id === listingId
-                  ? { ...listing, status: "suspended" as const }
-                  : listing,
-              )
-            : state.listings,
-        });
-      },
+    markApplicationStatus: (applicationId, status) => write(`application-${applicationId}`,
+      () => api.updateApplicationStatus(applicationId, status), (state, { application, thread }) => ({
+        applications: upsert(state.applications, application),
+        threads: thread ? upsert(state.threads, thread) : state.threads,
+      })),
 
-      createListing: (listing) => {
-        const id = crypto.randomUUID();
-        const now = new Date().toISOString();
-        const created: Listing = {
-          ...listing,
-          id,
-          status: "pending_review",
-          verifiedProperty: false,
-          createdAt: now,
-          lastConfirmedAvailableAt: now,
-          reconfirmDueAt: new Date(
-            Date.now() + RECONFIRM_INTERVAL_DAYS * MS_PER_DAY,
-          ).toISOString(),
-        };
-        set((state) => ({ listings: [...state.listings, created] }));
-        return id;
-      },
+    sendMessage: (threadId, body) => write(`chat-${threadId}`, () => api.sendMessage(threadId, body),
+      (state, message) => ({ messages: upsert(state.messages, message) })),
 
-      setListingStatus: (listingId, status) =>
-        set((state) => ({
-          listings: state.listings.map((listing) =>
-            listing.id === listingId ? { ...listing, status } : listing,
-          ),
-        })),
+    submitReport: (listingId, category, reason) => write(`report-${listingId}`,
+      () => api.submitReport({ listingId, category, reason }), (state, { report, autoSuspended }) => ({
+        reports: upsert(state.reports, report),
+        listings: autoSuspended
+          ? state.listings.map(l => l.id === listingId ? { ...l, status: "suspended" as const } : l)
+          : state.listings,
+      })),
 
-      confirmAvailability: (listingId) => {
-        const now = Date.now();
-        const nowIso = new Date(now).toISOString();
-        const reconfirmDueAt = new Date(
-          now + RECONFIRM_INTERVAL_DAYS * MS_PER_DAY,
-        ).toISOString();
-        set((state) => ({
-          listings: state.listings.map((listing) =>
-            listing.id === listingId
-              ? { ...listing, lastConfirmedAvailableAt: nowIso, reconfirmDueAt }
-              : listing,
-          ),
-        }));
-      },
+    createListing: input => write("create-listing", () => api.createListing(input),
+      (state, listing) => ({ listings: upsert(state.listings, listing) })),
+    setListingStatus: (id, status) => write(`listing-${id}`, () => api.updateListingStatus(id, status),
+      (state, listing) => ({ listings: upsert(state.listings, listing) })),
+    confirmAvailability: id => write(`listing-${id}`, () => api.confirmAvailability(id),
+      (state, listing) => ({ listings: upsert(state.listings, listing) })),
+    reviewListing: (id, approve, note) => write(`listing-${id}`, () => api.reviewListing(id, approve, note),
+      (state, listing) => ({ listings: upsert(state.listings, listing) })),
 
-      submitVerification: (v) =>
-        set((state) => ({
-          verifications: [
-            ...state.verifications,
-            {
-              ...v,
-              id: crypto.randomUUID(),
-              status: "submitted",
-              submittedAt: new Date().toISOString(),
-            },
-          ],
-        })),
+    submitVerification: input => write("ownership", () => api.submitLandlordVerification(input),
+      (state, record) => ({ verifications: upsert(state.verifications, record) })),
+    submitIdentityVerification: input => write("identity", () => api.submitIdentityVerification(input),
+      (state, record) => ({ identityVerifications: upsert(state.identityVerifications, record) })),
+    reviewVerification: (id, status, note) => write(`ownership-${id}`,
+      () => api.reviewLandlordVerification(id, status, note), (state, record) => ({
+        verifications: upsert(state.verifications, record),
+        users: state.users.map(user => user.id === record.landlordId && record.status === "approved"
+          ? { ...user, landlordVerified: true } : user),
+      })),
+    reviewIdentityVerification: (id, status, note) => write(`identity-${id}`,
+      () => api.reviewIdentityVerification(id, status, note), (state, record) => ({
+        identityVerifications: upsert(state.identityVerifications, record),
+        users: state.users.map(user => user.id === record.userId && record.status === "approved"
+          ? { ...user, identityVerified: true } : user),
+      })),
 
-      reviewVerification: (id, status, note) => {
-        const state = get();
-        const verification = state.verifications.find((v) => v.id === id);
-        set({
-          verifications: state.verifications.map((v) =>
-            v.id === id
-              ? { ...v, status, reviewNote: note ?? v.reviewNote }
-              : v,
-          ),
-          users:
-            status === "approved" && verification !== undefined
-              ? state.users.map((user) =>
-                  user.id === verification.landlordId
-                    ? { ...user, landlordVerified: true }
-                    : user,
-                )
-              : state.users,
-        });
-      },
-
-      reviewListing: (listingId, approve, note) =>
-        set((state) => ({
-          listings: state.listings.map((listing) =>
-            listing.id === listingId
-              ? {
-                  ...listing,
-                  status: approve ? "active" : "rejected",
-                  // Approving clears any earlier rejection note (it no
-                  // longer describes the listing's current state); rejecting
-                  // records the reason so the landlord knows what to fix.
-                  reviewNote: approve ? undefined : note,
-                }
-              : listing,
-          ),
-        })),
-
-      resolveReport: (reportId, status, note) =>
-        set((state) => ({
-          reports: state.reports.map((report) =>
-            report.id === reportId
-              ? {
-                  ...report,
-                  status,
-                  resolutionNote: note,
-                  resolvedAt: new Date().toISOString(),
-                }
-              : report,
-          ),
-        })),
-
-      suspendUser: (userId, note) =>
-        set((state) => ({
-          users: state.users.map((user) =>
-            user.id === userId
-              ? { ...user, status: "suspended", suspensionNote: note }
-              : user,
-          ),
-        })),
-
-      restoreUser: (userId) =>
-        set((state) => ({
-          users: state.users.map((user) =>
-            user.id === userId
-              ? { ...user, status: "active", suspensionNote: undefined }
-              : user,
-          ),
-        })),
-
-      resetDemo: () => set({ ...seedData(), _hasHydrated: get()._hasHydrated }),
-    }),
-    {
-      name: "hecta-demo",
-      version: STORE_VERSION,
-      storage: createJSONStorage(() => browserStorage()),
-      // `migrate`'s return type is the full `Store`, but zustand's default
-      // `merge` layers whatever this returns over a freshly-constructed
-      // initial state (which already has every action + the hydration
-      // slice), so returning just the persisted-data shape is sufficient in
-      // practice — the cast only papers over that type/runtime mismatch.
-      migrate: (persistedState, version) =>
-        migratePersistedState(persistedState, version) as Store,
-      // Rehydration is triggered manually (see useHydrated) so the very
-      // first client render matches the server render byte-for-byte —
-      // avoiding a React hydration mismatch.
-      skipHydration: true,
-      partialize: (state) => {
-        const {
-          _hasHydrated,
-          setHasHydrated: _setHasHydrated,
-          ...persisted
-        } = state;
-        return persisted;
-      },
-      onRehydrateStorage: () => (state) => {
-        state?.setHasHydrated(true);
-      },
-    },
-  ),
-);
+    resolveReport: (id, status, note) => write(`resolve-${id}`, () => api.resolveReport(id, status, note),
+      (state, report) => ({ reports: upsert(state.reports, report) })),
+    suspendUser: (id, note) => write(`user-${id}`, () => api.suspendUser(id, note),
+      (state, user) => ({ users: upsert(state.users, user) })),
+    restoreUser: id => write(`user-${id}`, () => api.restoreUser(id),
+      (state, user) => ({ users: upsert(state.users, user) })),
+  };
+});

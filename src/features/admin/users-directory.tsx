@@ -108,15 +108,15 @@ export function UsersDirectory() {
     filters.role !== "all" ||
     filters.status !== "all";
 
-  function handleSuspendSubmit(note: string) {
+  async function handleSuspendSubmit(note: string) {
     if (suspendTarget === null) return;
-    suspendUser(suspendTarget.id, note);
+    if (!(await suspendUser(suspendTarget.id, note))) return;
     toast.info(`${suspendTarget.name} suspended.`);
     setSuspendTarget(null);
   }
 
-  function handleRestore(user: User) {
-    restoreUser(user.id);
+  async function handleRestore(user: User) {
+    if (!(await restoreUser(user.id))) return;
     toast.success(`${user.name} restored.`);
   }
 

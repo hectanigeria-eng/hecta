@@ -2,6 +2,7 @@
 
 import { Dialog } from "radix-ui";
 import { type FormEvent, useEffect, useState } from "react";
+import { api, ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { ArrowRight, Check, X } from "./icons";
 
@@ -11,6 +12,8 @@ const fieldClass =
 export function Waitlist() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
   const textFields = [
@@ -55,6 +58,8 @@ export function Waitlist() {
   }, []);
 
   const handleOpenChange = (next: boolean) => {
+    if (pending) return;
+    setError("");
     setOpen(next);
     if (!next) {
       // reset after the close animation
@@ -62,9 +67,19 @@ export function Waitlist() {
     }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSubmitted(true);
+    if (pending) return;
+    setPending(true);
+    setError("");
+    try {
+      await api.joinWaitlist(new FormData(event.currentTarget));
+      setSubmitted(true);
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.message : "Unable to join the waitlist. Please try again.");
+    } finally {
+      setPending(false);
+    }
   };
 
   return (
@@ -182,11 +197,14 @@ export function Waitlist() {
                   </select>
                 </div>
 
+                {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
                 <button
+                  disabled={pending}
+                  aria-busy={pending}
                   type="submit"
                   className="mt-2 flex items-center justify-center gap-2 rounded-full bg-mint py-4 text-[16px] font-semibold text-ink transition-transform hover:scale-[1.01]"
                 >
-                  {t.waitlist.submit}
+                  {pending ? "…" : t.waitlist.submit}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </form>

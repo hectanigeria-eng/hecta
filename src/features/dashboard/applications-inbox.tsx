@@ -140,20 +140,20 @@ export function ApplicationsInbox() {
     );
   }
 
-  function handleAccept(application: Application) {
-    markApplicationStatus(application.id, "accepted");
+  async function handleAccept(application: Application) {
+    if (!(await markApplicationStatus(application.id, "accepted"))) return;
     toast.success("Accepted — messaging opened");
   }
 
-  function handleRequestInfo(application: Application) {
-    markApplicationStatus(application.id, "info_requested");
+  async function handleRequestInfo(application: Application) {
+    if (!(await markApplicationStatus(application.id, "info_requested"))) return;
     toast.success("Info requested — messaging opened");
   }
 
-  function handleDecline() {
+  async function handleDecline() {
     if (declineTarget === null) return;
     const name = nameFor(declineTarget.applicantId);
-    markApplicationStatus(declineTarget.id, "declined");
+    if (!(await markApplicationStatus(declineTarget.id, "declined"))) return;
     toast.info(`Declined ${name}'s application.`);
     setDeclineTarget(null);
   }

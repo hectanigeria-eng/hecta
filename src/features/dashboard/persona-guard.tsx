@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -31,19 +33,12 @@ interface PersonaGuardProps {
   children: ReactNode;
 }
 
-/**
- * Full-page takeover shown instead of `children` whenever the active demo
- * persona doesn't match `persona` — e.g. a tenant landing on `/dashboard`.
- * Keeps the multi-persona demo coherent without a real auth layer.
- *
- * Waits for `useHydrated()` before comparing personas: the store's
- * in-memory default is always the anonymous seed user until localStorage
- * rehydrates, so deciding any earlier would flash this guard at a landlord
- * or admin who is actually signed in.
- */
+// Wait for the server session before choosing a role-specific view.
 export function PersonaGuard({ persona, children }: PersonaGuardProps) {
+  const pathname = usePathname();
   const hydrated = useHydrated();
   const { user } = useSession();
+  const demo = useHectaStore((state) => state.demo);
   const switchPersona = useHectaStore((state) => state.switchPersona);
 
   if (!hydrated) {
@@ -59,24 +54,36 @@ export function PersonaGuard({ persona, children }: PersonaGuardProps) {
   }
 
   const label = PERSONA_LABEL[persona];
+  const login = `/login?next=${encodeURIComponent(pathname)}`;
+  const guest = user.personaId === "anonymous";
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-deep-2 px-4">
       <Card size="sm" className="w-full max-w-sm rounded-3xl text-center">
         <CardContent className="flex flex-col items-center gap-4">
           <h1 className="font-heading text-xl font-bold text-ink">
-            Switch to the {label} persona to view this
+            {guest || demo ? "Sign in to continue" : "This page is restricted"}
           </h1>
           <p className="text-sm text-muted-ink">
-            This part of the demo is built for a {label}. Switch personas to
-            continue.
+            You need a {label} account to view this page.
           </p>
           <Button
-            onClick={() => switchPersona(DEMO_USER_BY_PERSONA[persona])}
+            asChild
             className="h-11 w-full rounded-full text-sm font-semibold tracking-normal normal-case"
           >
-            Switch to {label}
+            <Link href={guest || demo ? login : "/profile"}>
+              {guest || demo ? "Sign in" : "Back to profile"}
+            </Link>
           </Button>
+          {demo && (
+            <Button
+              variant="outline"
+              onClick={() => switchPersona(DEMO_USER_BY_PERSONA[persona])}
+              className="h-11 w-full rounded-full text-sm font-semibold tracking-normal normal-case"
+            >
+              Use demo {label}
+            </Button>
+          )}
         </CardContent>
       </Card>
     </div>

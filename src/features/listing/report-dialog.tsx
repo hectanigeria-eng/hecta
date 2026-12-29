@@ -125,8 +125,8 @@ export function ReportDialog({
     onOpenChange(next);
   }
 
-  function onSubmit(values: ReportFormValues) {
-    submitReport(listing.id, values.category, values.reason);
+  async function onSubmit(values: ReportFormValues) {
+    if (!(await submitReport(listing.id, values.category, values.reason))) return;
     toast.success("Report received — our team reviews within 24 hours");
     handleOpenChange(false);
   }

@@ -102,15 +102,15 @@ export function VerificationQueue() {
   const selected =
     ordered.find((submission) => submission.id === selectedId) ?? ordered[0];
 
-  function handleApprove(submission: VerificationSubmission) {
-    reviewVerification(submission.id, "approved");
+  async function handleApprove(submission: VerificationSubmission) {
+    if (!(await reviewVerification(submission.id, "approved"))) return;
     toast.success(`${submission.landlordName} approved — they can now list.`);
   }
 
-  function handleReasonSubmit(reason: string) {
+  async function handleReasonSubmit(reason: string) {
     if (reasonTarget === null) return;
     const { action, submission } = reasonTarget;
-    reviewVerification(submission.id, action, reason);
+    if (!(await reviewVerification(submission.id, action, reason))) return;
     toast.info(
       action === "rejected"
         ? `${submission.landlordName}'s verification was rejected.`

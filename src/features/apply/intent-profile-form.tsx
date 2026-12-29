@@ -86,12 +86,12 @@ export function IntentProfileForm({
     },
   });
 
-  function onSubmit(values: IntentProfileFormValues) {
+  async function onSubmit(values: IntentProfileFormValues) {
     const profile: IntentProfile = {
       timeline: values.timeline,
       paymentPlan: values.paymentPlan,
     };
-    setIntentProfile(profile);
+    if (!(await setIntentProfile(profile))) return;
     onSaved(profile);
   }
 

@@ -177,9 +177,12 @@ export function NewListingWizard() {
   }, []);
 
   const handleSubmitListing = useCallback(
-    (payload: NewListingInput) => {
+    async (payload: NewListingInput) => {
       setSubmitting(true);
-      createListing(payload);
+      if (!(await createListing(payload))) {
+        setSubmitting(false);
+        return;
+      }
       setSubmittedTitle(payload.title);
       toast.success("Listing submitted for review.");
     },

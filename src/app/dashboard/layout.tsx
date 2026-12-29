@@ -10,15 +10,13 @@ import {
 import type { ReactNode } from "react";
 import type { DashboardNavItem } from "@/components/layout/dashboard-sidebar";
 import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
+import { MarketplaceSession } from "@/features/session/marketplace-session";
 import { Toaster } from "@/components/ui/sonner";
 import { PersonaGuard } from "@/features/dashboard/persona-guard";
 import { useSession } from "@/hooks/use-session";
 import { landlordAwaitingReplyCount } from "@/lib/marketplace";
 import { useHectaStore } from "@/lib/store";
 
-// Not a Server Component: the "Applications" badge counts replies pending
-// on the signed-in landlord's own listings, which only exists in the
-// client-side demo store (there is no server session to read it from).
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { user } = useSession();
   const listings = useHectaStore((state) => state.listings);
@@ -60,6 +58,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   ];
 
   return (
+    <MarketplaceSession>
     <>
       <PersonaGuard persona="landlord">
         <DashboardSidebar title="Hecta · Landlord" items={items}>
@@ -68,5 +67,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </PersonaGuard>
       <Toaster />
     </>
+    </MarketplaceSession>
   );
 }

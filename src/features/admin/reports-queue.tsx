@@ -200,13 +200,13 @@ export function ReportsQueue() {
     return users.find((user) => user.id === userId)?.name ?? "Unknown user";
   }
 
-  function handleSuspend(listing: Listing) {
-    setListingStatus(listing.id, "suspended");
+  async function handleSuspend(listing: Listing) {
+    if (!(await setListingStatus(listing.id, "suspended"))) return;
     toast.info(`"${listing.title}" suspended — hidden from search.`);
   }
 
-  function handleRestore(listing: Listing) {
-    setListingStatus(listing.id, "active");
+  async function handleRestore(listing: Listing) {
+    if (!(await setListingStatus(listing.id, "active"))) return;
     toast.success(`"${listing.title}" restored — visible in search again.`);
   }
 
@@ -218,10 +218,10 @@ export function ReportsQueue() {
     setResolutionTarget({ action: "actioned", report, listingTitle });
   }
 
-  function handleResolutionSubmit(note: string) {
+  async function handleResolutionSubmit(note: string) {
     if (resolutionTarget === null) return;
     const { action, report, listingTitle } = resolutionTarget;
-    resolveReport(report.id, action, note);
+    if (!(await resolveReport(report.id, action, note))) return;
     if (action === "dismissed") {
       toast.info(`Report on "${listingTitle}" dismissed.`);
     } else {

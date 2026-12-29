@@ -3,7 +3,8 @@
 import { CheckIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ComponentType } from "react";
+import { type ComponentType, useState } from "react";
+import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -17,7 +18,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useResetDemo } from "@/features/session/reset-demo-button";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useSession } from "@/hooks/use-session";
-import { useHectaStore } from "@/lib/store";
+import { ApiError, api } from "@/lib/api";
+import { leaveDemo, useHectaStore } from "@/lib/store";
 import type { PersonaId } from "@/lib/types";
 
 export interface MobileNavItem {
@@ -33,9 +35,6 @@ interface SwitchablePersona {
   caption: string;
 }
 
-// The only four personas a demo user can switch between (see
-// src/lib/mock/users.ts) — the other seed users exist purely as authors of
-// seeded listings/applications and are never selectable here.
 const SWITCHABLE_PERSONAS: SwitchablePersona[] = [
   {
     userId: "anonymous",
@@ -54,6 +53,18 @@ const SWITCHABLE_PERSONAS: SwitchablePersona[] = [
     personaId: "landlord",
     name: "Amaka Obi",
     caption: "Verified landlord",
+  },
+  {
+    userId: "user-ngozi",
+    personaId: "tenant",
+    name: "Ngozi Okafor",
+    caption: "Tenant verification",
+  },
+  {
+    userId: "user-emeka",
+    personaId: "landlord",
+    name: "Emeka Nwachukwu",
+    caption: "Landlord verification",
   },
   {
     userId: "user-admin",
@@ -90,6 +101,9 @@ export function PersonaSwitcher({ mobileNavItems }: PersonaSwitcherProps) {
   const router = useRouter();
   const hydrated = useHydrated();
   const { user } = useSession();
+  const signedIn = useHectaStore((state) => state.signedIn);
+  const [signingOut, setSigningOut] = useState(false);
+  const demo = useHectaStore((state) => state.demo);
   const switchPersona = useHectaStore((state) => state.switchPersona);
   const handleResetDemo = useResetDemo();
 
@@ -97,71 +111,145 @@ export function PersonaSwitcher({ mobileNavItems }: PersonaSwitcherProps) {
     return <Skeleton className="size-11 rounded-full" aria-hidden />;
   }
 
-  function handleSelectPersona(persona: SwitchablePersona) {
-    switchPersona(persona.userId);
+  async function signOut() {
+    setSigningOut(true);
+    try {
+      await api.logout();
+      leaveDemo();
+      window.location.replace("/search");
+    } catch (error) {
+      setSigningOut(false);
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : "Could not sign out. Try again.",
+      );
+    }
+  }
+
+  async function handleSelectPersona(persona: SwitchablePersona) {
+    if (!(await switchPersona(persona.userId))) return;
     router.push(PERSONA_HOME[persona.personaId]);
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          aria-label={`Account menu for ${user.name}`}
-          className="flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+    <>
+      {!signedIn && mobileNavItems && (
+        <Link
+          href="/login"
+          className="hidden whitespace-nowrap px-2 py-3 text-sm font-semibold text-primary-600 min-[380px]:inline-flex"
         >
-          <Avatar>
-            <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-          </Avatar>
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-72">
-        {mobileNavItems !== undefined && mobileNavItems.length > 0 && (
-          <>
-            {mobileNavItems.map((item) => (
-              <DropdownMenuItem key={item.href} asChild className="md:hidden">
-                <Link href={item.href} className="min-h-11">
-                  <item.icon className="size-4" />
-                  {item.label}
+          Sign in
+        </Link>
+      )}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label={`Account menu for ${user.name}`}
+            className="flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          >
+            <Avatar>
+              <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+            </Avatar>
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-72">
+          {mobileNavItems !== undefined && mobileNavItems.length > 0 && (
+            <>
+              {mobileNavItems.map((item) => (
+                <DropdownMenuItem key={item.href} asChild className="md:hidden">
+                  <Link href={item.href} className="min-h-11">
+                    <item.icon className="size-4" />
+                    {item.label}
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuSeparator className="md:hidden" />
+            </>
+          )}
+
+          {signedIn ? (
+            <>
+              <DropdownMenuLabel className="break-words normal-case tracking-normal">
+                {user.name}
+              </DropdownMenuLabel>
+              <DropdownMenuItem asChild>
+                <Link href="/profile" className="min-h-11">
+                  Your profile
                 </Link>
               </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator className="md:hidden" />
-          </>
-        )}
-
-        <DropdownMenuLabel>Switch persona</DropdownMenuLabel>
-        {SWITCHABLE_PERSONAS.map((persona) => {
-          const isActive = user.id === persona.userId;
-          return (
-            <DropdownMenuItem
-              key={persona.userId}
-              onSelect={() => handleSelectPersona(persona)}
-              className="min-h-11"
-            >
-              <span className="flex flex-1 flex-col items-start gap-0.5 normal-case tracking-normal">
-                <span className="text-sm font-semibold text-foreground">
-                  {persona.name}
-                </span>
-                <span className="text-xs font-normal text-muted-foreground">
-                  {persona.caption}
-                </span>
-              </span>
-              {isActive && (
-                <CheckIcon
-                  className="size-4 shrink-0 text-primary"
-                  aria-hidden
-                />
+              {user.personaId !== "tenant" && (
+                <DropdownMenuItem asChild>
+                  <Link
+                    href={PERSONA_HOME[user.personaId]}
+                    className="min-h-11"
+                  >
+                    Dashboard
+                  </Link>
+                </DropdownMenuItem>
               )}
-            </DropdownMenuItem>
-          );
-        })}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                disabled={signingOut}
+                onSelect={signOut}
+                className="min-h-11"
+              >
+                Sign out
+              </DropdownMenuItem>
+            </>
+          ) : (
+            <>
+              <DropdownMenuItem asChild>
+                <Link href="/login" className="min-h-11">
+                  Sign in
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/register" className="min-h-11">
+                  Create account
+                </Link>
+              </DropdownMenuItem>
+              {demo && <DropdownMenuSeparator />}
+            </>
+          )}
+          {demo && (
+            <>
+              <DropdownMenuLabel>Switch persona</DropdownMenuLabel>
+              {SWITCHABLE_PERSONAS.map((persona) => {
+                const isActive = user.id === persona.userId;
+                return (
+                  <DropdownMenuItem
+                    key={persona.userId}
+                    onSelect={() => handleSelectPersona(persona)}
+                    className="min-h-11"
+                  >
+                    <span className="flex flex-1 flex-col items-start gap-0.5 normal-case tracking-normal">
+                      <span className="text-sm font-semibold text-foreground">
+                        {persona.name}
+                      </span>
+                      <span className="text-xs font-normal text-muted-foreground">
+                        {persona.caption}
+                      </span>
+                    </span>
+                    {isActive && (
+                      <CheckIcon
+                        className="size-4 shrink-0 text-primary"
+                        aria-hidden
+                      />
+                    )}
+                  </DropdownMenuItem>
+                );
+              })}
 
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={handleResetDemo} className="min-h-11">
-          Reset demo data
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={handleResetDemo} className="min-h-11">
+                Return to guest
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
   );
 }
